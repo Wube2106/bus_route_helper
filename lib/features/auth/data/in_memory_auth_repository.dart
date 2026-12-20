@@ -3,13 +3,19 @@ import '../domain/auth_repository.dart';
 
 class InMemoryAuthRepository implements AuthRepository {
   AppUser _check(String email, String password) {
-    if (!email.contains('@')) {
+    final normalizedEmail = email.trim();
+
+    if (!normalizedEmail.contains('@')) {
       throw const AuthException('Enter a valid email address.');
     }
     if (password.length < 6) {
       throw const AuthException('Password must have at least 6 characters.');
     }
-    return AppUser(email: email.trim());
+
+    return AppUser(
+      uid: 'in-memory-${normalizedEmail.toLowerCase()}',
+      email: normalizedEmail,
+    );
   }
 
   @override

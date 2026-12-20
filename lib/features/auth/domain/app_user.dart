@@ -5,6 +5,7 @@ part 'app_user.freezed.dart';
 @freezed
 abstract class AppUser with _$AppUser {
   const factory AppUser({
+    required String uid,
     required String email,
   }) = _AppUser;
 }
