@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "668890106734",
+    "project_id": "bus-route-helper",
+    "storage_bucket": "bus-route-helper.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:668890106734:android:3166a8b011bd3b2ef84f7f",
+        "android_client_info": {
+          "package_name": "com.example.bus_route_helper"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAdZYRw8ZHuuEXHiH5xjFo5YTOOUcduZrc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

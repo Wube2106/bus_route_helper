@@ -1,17 +1,35 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../auth/presentation/auth_providers.dart';
+import '../data/firestore_saved_routes_repository.dart';
 import '../data/in_memory_saved_routes_repository.dart';
 import '../domain/saved_route.dart';
 import '../domain/saved_routes_repository.dart';
 
+final firestoreProvider = Provider<FirebaseFirestore>(
+  (ref) => FirebaseFirestore.instance,
+);
+
 final savedRoutesRepositoryProvider = Provider<SavedRoutesRepository>(
-  (ref) => InMemorySavedRoutesRepository(),
+  (ref) {
+    final user = ref.watch(authStateProvider);
+
+    if (user == null) {
+      return InMemorySavedRoutesRepository();
+    }
+
+    return FirestoreSavedRoutesRepository(
+      firestore: ref.watch(firestoreProvider),
+      uid: user.uid,
+    );
+  },
 );
 
 class SavedRoutesNotifier extends AsyncNotifier<List<SavedRoute>> {
   @override
   Future<List<SavedRoute>> build() =>
-      ref.read(savedRoutesRepositoryProvider).all();
+      ref.watch(savedRoutesRepositoryProvider).all();
 
   Future<void> add(SavedRoute route) async {
     final repository = ref.read(savedRoutesRepositoryProvider);
