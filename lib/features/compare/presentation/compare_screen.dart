@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../preferences/presentation/preferences_providers.dart';
 import '../../routes/domain/models.dart';
 import '../domain/suggestion_service.dart';
 import 'compare_view_providers.dart';
@@ -10,6 +11,59 @@ import 'suggestion_providers.dart';
 
 class CompareScreen extends ConsumerWidget {
   const CompareScreen({super.key});
+
+  Future<void> _requestSuggestion(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    var consent = ref.read(aiConsentProvider);
+
+    if (consent == null) {
+      consent = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('AI suggestion consent'),
+          content: const Text(
+            'To generate an AI suggestion, the app will send your journey '
+            'start and destination names, your selected suggestion preference, '
+            'and details of the two compared routes (route ID, transport type, '
+            'number of stops, and fare) to the suggestion service. '
+            'Do you agree to this data being sent?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Decline'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Agree'),
+            ),
+          ],
+        ),
+      );
+
+      // Dismissing the dialog is not an explicit decision.
+      if (consent == null) return;
+
+      await ref.read(aiConsentProvider.notifier).setConsent(consent);
+    }
+
+    if (!context.mounted) return;
+
+    if (!consent) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'AI suggestion was not requested. You can still compare the routes.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    await ref.read(suggestionControllerProvider.notifier).request();
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -94,19 +148,20 @@ class CompareScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               OutlinedButton(
-                onPressed: () =>
-                    ref.read(suggestionControllerProvider.notifier).request(),
+                onPressed: () => _requestSuggestion(context, ref),
                 child: const Text('Get AI suggestion'),
               ),
               const SizedBox(height: 12),
               suggestion.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => const Center(
+                  child: CircularProgressIndicator(),
+                ),
                 error: (error, stack) => Text(
                   error is SuggestionException
                       ? error.message
                       : 'Could not get a suggestion.',
                 ),
-                data: (s) => s == null
+                data: (result) => result == null
                     ? const SizedBox.shrink()
                     : Card(
                         child: Padding(
@@ -119,7 +174,7 @@ class CompareScreen extends ConsumerWidget {
                                 style: Theme.of(context).textTheme.titleSmall,
                               ),
                               const SizedBox(height: 4),
-                              Text(s.reason),
+                              Text(result.reason),
                             ],
                           ),
                         ),

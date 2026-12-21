@@ -1,7 +1,10 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../preferences/presentation/preferences_providers.dart';
+import '../../routes/presentation/providers.dart';
+import '../../search/presentation/search_providers.dart';
 import '../domain/suggestion_service.dart';
-import 'compare_view_providers.dart';
+import 'compare_providers.dart';
 import 'suggestion_providers.dart';
 
 class SuggestionController extends AsyncNotifier<Suggestion?> {
@@ -9,27 +12,66 @@ class SuggestionController extends AsyncNotifier<Suggestion?> {
   Future<Suggestion?> build() async => null;
 
   Future<void> request() async {
+    if (ref.read(aiConsentProvider) != true) {
+      state = AsyncError(
+        const SuggestionException(
+          'AI suggestions require your consent. You can still compare routes without AI.',
+        ),
+        StackTrace.current,
+      );
+      return;
+    }
+
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
-      final entries = await ref.read(compareEntriesProvider.future);
-      final names = await ref.read(compareJourneyNamesProvider.future);
+      final routes = await ref.read(comparedRoutesProvider.future);
+      if (routes.length < 2) {
+        throw const SuggestionException('Select two routes to compare.');
+      }
 
-      final options = [
-        for (final e in entries)
-          if (e.fareEtb != null)
-            RouteOption(
-              routeId: e.route.id,
-              name: e.route.name,
-              type: e.route.type,
-              stopCount: e.stopCount,
-              fareEtb: e.fareEtb!,
-            ),
-      ];
+      final query = ref.read(journeyQueryProvider);
+      if (query.fromId == null || query.toId == null) {
+        throw const SuggestionException(
+          'Select a starting point and destination before requesting a suggestion.',
+        );
+      }
+
+      final repository = ref.read(routeRepositoryProvider);
+
+      final fromStop = await repository.stopById(query.fromId!);
+      final toStop = await repository.stopById(query.toId!);
+
+      if (fromStop == null || toStop == null) {
+        throw const SuggestionException(
+          'The selected journey stops could not be found. Please select your journey again.',
+        );
+      }
+
+      final preference = ref.read(preferenceProvider);
+
+      final options = await Future.wait(
+        routes.map((route) async {
+          final stops = await repository.stopsOfRoute(route.id);
+          final fare = await repository.fareFor(
+            routeId: route.id,
+            fromStopId: query.fromId!,
+            toStopId: query.toId!,
+          );
+
+          return RouteOption(
+            routeId: route.id,
+            name: route.name,
+            type: route.type,
+            stopCount: stops.length,
+            fareEtb: fare?.amountEtb,
+          );
+        }),
+      );
 
       return ref.read(suggestionServiceProvider).suggest(
-            fromName: names.from,
-            toName: names.to,
-            preference: ref.read(preferenceProvider),
+            fromName: fromStop.name,
+            toName: toStop.name,
+            preference: preference,
             options: options,
           );
     });

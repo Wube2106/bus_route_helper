@@ -1,17 +1,35 @@
 ﻿import 'package:bus_route_helper/features/compare/presentation/compare_providers.dart';
+import 'package:bus_route_helper/features/preferences/data/shared_preferences_repository.dart';
+import 'package:bus_route_helper/features/preferences/presentation/preferences_bootstrap.dart';
+import 'package:bus_route_helper/features/preferences/presentation/preferences_providers.dart';
 import 'package:bus_route_helper/features/routes/domain/models.dart';
 import 'package:bus_route_helper/features/routes/presentation/providers.dart';
 import 'package:bus_route_helper/features/search/presentation/search_providers.dart';
-import 'helpers/seeded_database.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers/seeded_database.dart';
 
 Future<ProviderContainer> makeContainer() async {
+  SharedPreferences.setMockInitialValues({});
+  final preferences = await SharedPreferences.getInstance();
+  final preferencesRepository = SharedPreferencesRepository(preferences);
   final database = await createSeededTestDatabase();
 
   final container = ProviderContainer(
     overrides: [
       appDatabaseProvider.overrideWithValue(database),
+      preferencesRepositoryProvider.overrideWithValue(
+        preferencesRepository,
+      ),
+      preferencesBootstrapProvider.overrideWithValue(
+        const PreferencesBootstrap(
+          lastSearch: null,
+          transportFilter: null,
+          aiConsent: null,
+        ),
+      ),
     ],
   );
 
@@ -152,4 +170,3 @@ void main() {
     });
   });
 }
-
