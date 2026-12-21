@@ -30,3 +30,9 @@ doc/api/
 
 .idea/
 *.iml
+
+# Python backend
+backend/.venv/
+__pycache__/
+.pytest_cache/
+
