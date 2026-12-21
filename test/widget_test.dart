@@ -1,19 +1,39 @@
+﻿import 'package:bus_route_helper/features/preferences/data/shared_preferences_repository.dart';
+import 'package:bus_route_helper/features/preferences/presentation/preferences_bootstrap.dart';
+import 'package:bus_route_helper/features/preferences/presentation/preferences_providers.dart';
 import 'package:bus_route_helper/features/routes/presentation/providers.dart';
 import 'package:bus_route_helper/main.dart';
-
-import 'helpers/seeded_database.dart';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers/seeded_database.dart';
 
 void main() {
   testWidgets('app starts on the Home screen', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final sharedPreferences = await SharedPreferences.getInstance();
+    final preferencesRepository =
+        SharedPreferencesRepository(sharedPreferences);
+
     final database = await createSeededTestDatabase();
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [appDatabaseProvider.overrideWithValue(database)],
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          preferencesRepositoryProvider.overrideWithValue(
+            preferencesRepository,
+          ),
+          preferencesBootstrapProvider.overrideWithValue(
+            const PreferencesBootstrap(
+              lastSearch: null,
+              transportFilter: null,
+              aiConsent: null,
+            ),
+          ),
+        ],
         child: const BusRouteHelperApp(),
       ),
     );

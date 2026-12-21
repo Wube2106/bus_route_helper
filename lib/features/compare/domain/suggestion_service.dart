@@ -1,4 +1,4 @@
-import '../../routes/domain/models.dart';
+﻿import '../../routes/domain/models.dart';
 
 enum Preference { cheapest, fewestStops, none }
 
@@ -15,7 +15,7 @@ class RouteOption {
   final String name;
   final TransportType type;
   final int stopCount;
-  final double fareEtb;
+  final double? fareEtb;
 }
 
 class Suggestion {

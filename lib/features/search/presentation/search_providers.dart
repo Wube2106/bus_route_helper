@@ -77,3 +77,21 @@ final routeFareProvider = FutureProvider.family<Fare?, String>((ref, routeId) {
         toStopId: query.toId!,
       );
 });
+
+// Shared stop and route lookups used by the application screens.
+final allStopsProvider = FutureProvider<List<Stop>>(
+  (ref) => ref.watch(routeRepositoryProvider).searchStops(''),
+);
+
+final stopByIdProvider = FutureProvider.family<Stop?, String>(
+  (ref, id) => ref.watch(routeRepositoryProvider).stopById(id),
+);
+
+final routeByIdProvider = FutureProvider.family<BusRoute?, String>(
+  (ref, id) => ref.watch(routeRepositoryProvider).routeById(id),
+);
+
+final stopsOfRouteProvider = FutureProvider.family<List<Stop>, String>(
+  (ref, routeId) =>
+      ref.watch(routeRepositoryProvider).stopsOfRoute(routeId),
+);

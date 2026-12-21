@@ -1,4 +1,4 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../preferences/presentation/preferences_providers.dart';
 import '../../routes/presentation/providers.dart';
@@ -30,42 +30,47 @@ class SuggestionController extends AsyncNotifier<Suggestion?> {
       }
 
       final query = ref.read(journeyQueryProvider);
-      final repository = ref.read(routeRepositoryProvider);
-
-      Future<String> stopName(String? stopId) async {
-        if (stopId == null) return '';
-        final stops = await repository.popularStops();
-        return stops.firstWhere(
-          (s) => s.id == stopId,
-          orElse: () => stops.first,
-        ).name;
+      if (query.fromId == null || query.toId == null) {
+        throw const SuggestionException(
+          'Select a starting point and destination before requesting a suggestion.',
+        );
       }
 
-      final fromName = await stopName(query.fromId);
-      final toName = await stopName(query.toId);
+      final repository = ref.read(routeRepositoryProvider);
+
+      final fromStop = await repository.stopById(query.fromId!);
+      final toStop = await repository.stopById(query.toId!);
+
+      if (fromStop == null || toStop == null) {
+        throw const SuggestionException(
+          'The selected journey stops could not be found. Please select your journey again.',
+        );
+      }
+
       final preference = ref.read(preferenceProvider);
 
       final options = await Future.wait(
-        routes.map((r) async {
-          final stops = await repository.stopsOfRoute(r.id);
+        routes.map((route) async {
+          final stops = await repository.stopsOfRoute(route.id);
           final fare = await repository.fareFor(
-            routeId: r.id,
-            fromStopId: query.fromId ?? '',
-            toStopId: query.toId ?? '',
+            routeId: route.id,
+            fromStopId: query.fromId!,
+            toStopId: query.toId!,
           );
+
           return RouteOption(
-            routeId: r.id,
-            name: r.name,
-            type: r.type,
+            routeId: route.id,
+            name: route.name,
+            type: route.type,
             stopCount: stops.length,
-            fareEtb: fare?.amountEtb ?? 0,
+            fareEtb: fare?.amountEtb,
           );
         }),
       );
 
       return ref.read(suggestionServiceProvider).suggest(
-            fromName: fromName,
-            toName: toName,
+            fromName: fromStop.name,
+            toName: toStop.name,
             preference: preference,
             options: options,
           );
