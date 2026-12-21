@@ -1,10 +1,36 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/router.dart';
+import 'features/routes/data/database/app_database.dart';
+import 'features/routes/data/database/database_seeder.dart';
+import 'features/routes/presentation/providers.dart';
 
-void main() {
-  runApp(const ProviderScope(child: BusRouteHelperApp()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final database = AppDatabase();
+
+  try {
+    await seedDatabase(database);
+  } catch (_) {
+    await database.close();
+    rethrow;
+  }
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        appDatabaseProvider.overrideWith((ref) {
+          ref.onDispose(() {
+            database.close();
+          });
+          return database;
+        }),
+      ],
+      child: const BusRouteHelperApp(),
+    ),
+  );
 }
 
 class BusRouteHelperApp extends StatelessWidget {

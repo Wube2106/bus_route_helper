@@ -2,12 +2,24 @@
 import 'package:bus_route_helper/features/routes/domain/models.dart';
 import 'package:bus_route_helper/features/routes/presentation/providers.dart';
 import 'package:bus_route_helper/features/search/presentation/search_providers.dart';
+import 'helpers/seeded_database.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-ProviderContainer makeContainer() {
-  final container = ProviderContainer();
-  addTearDown(container.dispose);
+Future<ProviderContainer> makeContainer() async {
+  final database = await createSeededTestDatabase();
+
+  final container = ProviderContainer(
+    overrides: [
+      appDatabaseProvider.overrideWithValue(database),
+    ],
+  );
+
+  addTearDown(() async {
+    container.dispose();
+    await database.close();
+  });
+
   return container;
 }
 
@@ -25,27 +37,27 @@ Future<List<String>> resultIds(ProviderContainer container) async {
 void main() {
   group('Journey search', () {
     test('returns no results before selecting a journey', () async {
-      final container = makeContainer();
+      final container = await makeContainer();
 
       expect(await resultIds(container), isEmpty);
     });
 
     test('finds routes from Mexico to Megenagna', () async {
-      final container = makeContainer();
+      final container = await makeContainer();
       choose(container, 'mexico', 'megenagna');
 
       expect(await resultIds(container), ['r1', 'r7']);
     });
 
     test('returns no routes for the reverse direction', () async {
-      final container = makeContainer();
+      final container = await makeContainer();
       choose(container, 'megenagna', 'mexico');
 
       expect(await resultIds(container), isEmpty);
     });
 
     test('finds four routes from Mexico to Ayertena', () async {
-      final container = makeContainer();
+      final container = await makeContainer();
       choose(container, 'mexico', 'ayertena');
 
       expect(
@@ -57,7 +69,7 @@ void main() {
 
   group('Transport type filter', () {
     test('filters results to Minibus routes', () async {
-      final container = makeContainer();
+      final container = await makeContainer();
       choose(container, 'mexico', 'megenagna');
 
       container
@@ -68,7 +80,7 @@ void main() {
     });
 
     test('filters results to Anbessa routes', () async {
-      final container = makeContainer();
+      final container = await makeContainer();
       choose(container, 'mexico', 'megenagna');
 
       container
@@ -79,7 +91,7 @@ void main() {
     });
 
     test('shows all routes when the filter is cleared', () async {
-      final container = makeContainer();
+      final container = await makeContainer();
       choose(container, 'mexico', 'megenagna');
 
       container.read(typeFilterProvider.notifier).select(null);
@@ -90,7 +102,7 @@ void main() {
 
   group('Fare lookup', () {
     test('returns the correct fares for the selected journey', () async {
-      final container = makeContainer();
+      final container = await makeContainer();
       choose(container, 'mexico', 'megenagna');
 
       final anbessa = await container.read(routeFareProvider('r1').future);
@@ -101,7 +113,7 @@ void main() {
     });
 
     test('returns no fare before a journey is selected', () async {
-      final container = makeContainer();
+      final container = await makeContainer();
 
       final fare = await container.read(routeFareProvider('r1').future);
 
@@ -110,8 +122,8 @@ void main() {
   });
 
   group('Compare selection', () {
-    test('adds and removes a route from comparison', () {
-      final container = makeContainer();
+    test('adds and removes a route from comparison', () async {
+      final container = await makeContainer();
       final selection = container.read(compareSelectionProvider.notifier);
 
       selection.toggle('r1');
@@ -121,8 +133,8 @@ void main() {
       expect(container.read(compareSelectionProvider), isEmpty);
     });
 
-    test('ignores a third route until one of the two is removed', () {
-      final container = makeContainer();
+    test('ignores a third route until one of the two is removed', () async {
+      final container = await makeContainer();
       final selection = container.read(compareSelectionProvider.notifier);
 
       selection
@@ -140,3 +152,4 @@ void main() {
     });
   });
 }
+
