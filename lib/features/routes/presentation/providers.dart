@@ -2,15 +2,30 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/in_memory_route_repository.dart';
+import '../data/database/app_database.dart'
+    hide Stop, BusRoute, Fare, RouteStop;
+import '../data/drift_route_repository.dart';
 import '../domain/models.dart';
 import '../domain/route_repository.dart';
 import '../../preferences/presentation/preferences_providers.dart';
 
-/// The one place that decides which repository the app uses.
-/// In Milestone 2 only this line changes to a REST or drift version.
+/// Provides the persistent SQLite database.
+final appDatabaseProvider = Provider<AppDatabase>((ref) {
+  final database = AppDatabase();
+  ref.onDispose(() {
+    database.close();
+  });
+  return database;
+});
+
+/// Provides the Drift implementation of the route repository.
+final driftRouteRepositoryProvider = Provider<RouteRepository>((ref) {
+  return DriftRouteRepository(ref.watch(appDatabaseProvider));
+});
+
+/// Current application repository, backed by persistent SQLite storage.
 final routeRepositoryProvider = Provider<RouteRepository>(
-  (ref) => InMemoryRouteRepository(),
+  (ref) => ref.watch(driftRouteRepositoryProvider),
 );
 
 /// Popular destinations for the Home screen.
@@ -35,7 +50,6 @@ class TypeFilterNotifier extends Notifier<TransportType?> {
   }
 }
 
-final typeFilterProvider =
-    NotifierProvider<TypeFilterNotifier, TransportType?>(
+final typeFilterProvider = NotifierProvider<TypeFilterNotifier, TransportType?>(
   TypeFilterNotifier.new,
 );

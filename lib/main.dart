@@ -7,6 +7,9 @@ import 'features/preferences/data/shared_preferences_repository.dart';
 import 'features/preferences/domain/preferences_repository.dart';
 import 'features/preferences/presentation/preferences_bootstrap.dart';
 import 'features/preferences/presentation/preferences_providers.dart';
+import 'features/routes/data/database/app_database.dart';
+import 'features/routes/data/database/database_seeder.dart';
+import 'features/routes/presentation/providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,6 +24,15 @@ Future<void> main() async {
     aiConsent: await preferencesRepository.readAiConsent(),
   );
 
+  final database = AppDatabase();
+
+  try {
+    await seedDatabase(database);
+  } catch (_) {
+    await database.close();
+    rethrow;
+  }
+
   runApp(
     ProviderScope(
       overrides: [
@@ -28,6 +40,12 @@ Future<void> main() async {
           preferencesRepository,
         ),
         preferencesBootstrapProvider.overrideWithValue(bootstrap),
+        appDatabaseProvider.overrideWith((ref) {
+          ref.onDispose(() {
+            database.close();
+          });
+          return database;
+        }),
       ],
       child: const BusRouteHelperApp(),
     ),
