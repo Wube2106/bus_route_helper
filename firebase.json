@@ -15,7 +15,8 @@
         "lib/firebase_options.dart": {
           "projectId": "bus-route-helper",
           "configurations": {
-            "android": "1:668890106734:android:3166a8b011bd3b2ef84f7f"
+            "android": "1:668890106734:android:3166a8b011bd3b2ef84f7f",
+            "web": "1:668890106734:web:e2486de90663f89bf84f7f"
           }
         }
       }
