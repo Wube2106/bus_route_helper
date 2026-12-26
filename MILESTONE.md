@@ -1,4 +1,4 @@
-﻿# Milestone 1 — Screens, Navigation and State
+﻿# Milestone 1 - Screens, Navigation and State
 
 **Project:** Minibus and Anbessa Bus Route Helper
 **Repository:** [https://github.com/Wube2106/bus_route_helper](https://github.com/Wube2106/bus_route_helper)
@@ -128,17 +128,17 @@ The group is ready to submit Milestone 1 with the `m1` Git tag.
 
 ---
 
-# Milestone 2 — Persistence, Backend, Testing, and Release Preparation
+# Milestone 2 - Persistence, Backend, Testing, and Release Preparation
 
 ## 1. Implementation summary
 
-Milestone 2 builds on the M1 application with local persistence, user preferences, Firebase services, and a separate REST backend.
+Milestone 2 builds on the M1 application with local persistence, user preferences, Firebase services, and an integrated REST data-access layer backed by a FastAPI service.
 
 ### Local persistence
 
 - Added Drift with SQLite for persistent stops, routes, route stops, and fares.
 - Added database initialization and seeding using the existing M1 sample dataset.
-- Replaced the in-memory route repository provider with the Drift repository.
+- Configured the route repository provider to use the REST-first fallback repository, with Drift as the local data source.
 - Added SharedPreferences persistence for the last search, transport filter, and AI consent preference.
 
 ### Firebase integration
@@ -153,7 +153,10 @@ Milestone 2 builds on the M1 application with local persistence, user preference
 - Added a FastAPI backend with endpoints for route lists, route details, stop searches, and route suggestions.
 - Added request validation and structured error responses.
 - Added backend API contract documentation and automated backend tests.
-- **Remaining integration work:** The FastAPI service is currently separate. The Flutter application does not yet call these REST endpoints through an HTTP client.
+- Added an HTTP client and REST API data source in Flutter for route lists, route details, and stop searches.
+- Added a REST route repository that maps API responses to application domain models.
+- Added a fallback repository that uses local Drift data when a connection failure prevents the REST service from being reached.
+- Added CORS configuration for local Flutter web development and tests for the REST data source, repository, and fallback behavior.
 
 ## 2. M2 pull requests
 
@@ -166,7 +169,7 @@ Milestone 2 builds on the M1 application with local persistence, user preference
 
 All four M2 implementation pull requests were merged into `main`.
 
-## 3. Verification results
+## 3. Initial M2 evaluation results (historical)
 
 The official merged `main` implementation was checked in the final M2 verification workspace.
 
@@ -175,7 +178,7 @@ The official merged `main` implementation was checked in the final M2 verificati
 | Flutter tests with coverage | 78 passed |
 | Flutter static analysis (`flutter analyze --fatal-infos`) | No issues found |
 | Backend tests | 12 passed |
-| Flutter line coverage | 848 of 2,334 lines — 36.33% |
+| Flutter line coverage | 848 of 2,334 lines - 36.33% |
 
 ### Commands used
 
@@ -187,18 +190,20 @@ python -m pytest backend/tests -v
 
 The backend test run reported 12 passed tests and 2 deprecation warnings.
 
+These figures record the initial M2 evaluation and are retained as historical results. They do not represent the final remediation verification.
+
 The Flutter coverage result represents the proportion of measured lines executed by the test suite. It does not mean that the same percentage of application features works.
 
 ## 4. Documentation
 
 The project includes:
 
-- `README.md` — setup, Firebase configuration, application startup, backend startup, and test instructions.
-- `AI_USAGE.md` — disclosure of AI assistance.
-- `ACCESSIBILITY.md` — first-pass source-code accessibility audit and pending device checks.
-- `PRIVACY.md` — data handling and privacy review.
-- `RELEASE.md` — release readiness checklist.
-- `backend/API_CONTRACT.md` — REST API contract.
+- `README.md` - setup, Firebase configuration, application startup, backend startup, and test instructions.
+- `AI_USAGE.md` - disclosure of AI assistance.
+- `ACCESSIBILITY.md` - first-pass source-code accessibility audit and pending device checks.
+- `PRIVACY.md` - data handling and privacy review.
+- `RELEASE.md` - release readiness checklist.
+- `backend/API_CONTRACT.md` - REST API contract.
 
 ## 5. Milestone 2 deliverables
 
@@ -213,22 +218,46 @@ The delivered work includes:
 - Cloud Firestore storage for authenticated users' saved routes.
 - Firestore security rules scoped to authenticated account ownership.
 - A FastAPI backend with documented endpoints, request validation, and automated tests.
+- Flutter HTTP integration with a REST data source, repository mapping, and local Drift fallback.
+- REST data-source, repository, and fallback tests.
 - Loading, error, and empty-state handling in the application.
 - Automated Flutter and backend test coverage.
 - Project setup, AI usage, accessibility, privacy, release, and API documentation.
 
 ## 6. Milestone 2 completion status
 
-Milestone 2 implementation is complete. All four M2 implementation pull requests were merged into `main`.
+All four M2 implementation pull requests were merged into main. Subsequent remediation work addressed the REST integration gap identified during the initial evaluation.
 
-The recorded verification results are:
+The current implementation includes Flutter HTTP communication with the FastAPI backend, REST repository mapping, local Drift fallback on connection failures, and automated tests for these components.
 
-- 78 Flutter tests passed.
-- 12 backend tests passed.
-- Flutter static analysis reported no issues.
-- Flutter line coverage was 36.33% (848 of 2,334 measured lines).
+Additional verification has been performed for loading, error, and empty states; accessibility-related widget behavior; and selected color-contrast combinations.
 
-The project documentation and implementation records have been prepared for milestone submission.
+### Final verification results
 
-**Milestone 2 status: Completed.**
+| Verification | Result | Status |
+|---|---|---|
+| Flutter automated tests | 123 passed. | PASS |
+| Flutter source-line coverage, excluding generated files | 971 / 1,355 — 71.66%; target: 60%. | PASS |
+| Flutter line coverage, including generated files | 1,233 / 2,572 — 47.94%; informational. | RECORDED |
+| Flutter static analysis | `flutter analyze --fatal-infos` - No issues found. | PASS |
+| Backend tests | 12 passed, 0 failed; 2 deprecation warnings. | PASS |
+| README setup instructions | Reviewed, including backend and Chrome startup commands. | PASS |
+| Automated 200% text scaling | All seven inventoried feature screens passed widget tests. | PASS |
 
+The coverage target is calculated excluding generated Dart files. The historical initial-evaluation results above remain unchanged and should not be confused with these remediation results.
+
+**Milestone 2 status: REST integration remediation and automated verification passed.**
+
+## 7. Final submission checks
+
+The following release and device-level items remain scheduled for final verification. They are separate from the completed M2 implementation and automated verification.
+
+| Check | Scope | Status |
+|---|---|---|
+| Application ID | Confirm the final Android application ID and package configuration. | NOT YET VERIFIED |
+| Application icon | Verify the final launcher icon on the Android build. | NOT YET VERIFIED |
+| Build flavours | Verify the required build-flavour configuration, if applicable. | NOT YET VERIFIED |
+| Hosted backend | Verify the deployed backend URL and connectivity from the release build. | NOT YET VERIFIED |
+| Android build and installation | Verify a successful Android build and installation on a device. | NOT YET VERIFIED |
+| Manual TalkBack testing | Verify screen-reader navigation on an Android device. | NOT YET VERIFIED |
+| Runtime platform and system accessibility review | Review relevant device-level surfaces and runtime states. | NOT YET VERIFIED |

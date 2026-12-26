@@ -19,9 +19,10 @@ class ResultsScreen extends ConsumerWidget {
     final from = query.fromId == null
         ? null
         : ref.watch(stopByIdProvider(query.fromId!));
-    final to =
-        query.toId == null ? null : ref.watch(stopByIdProvider(query.toId!));
-    final title = '${from?.value?.name ?? '?'} → ${to?.value?.name ?? '?'}';
+    final to = query.toId == null
+        ? null
+        : ref.watch(stopByIdProvider(query.toId!));
+    final title = '${from?.value?.name ?? '?'} â†’ ${to?.value?.name ?? '?'}';
 
     return Scaffold(
       appBar: AppBar(title: Text(title)),
@@ -33,9 +34,13 @@ class ResultsScreen extends ConsumerWidget {
               segments: const [
                 ButtonSegment(value: null, label: Text('All')),
                 ButtonSegment(
-                    value: TransportType.minibus, label: Text('Minibus')),
+                  value: TransportType.minibus,
+                  label: Text('Minibus'),
+                ),
                 ButtonSegment(
-                    value: TransportType.anbessa, label: Text('Anbessa')),
+                  value: TransportType.anbessa,
+                  label: Text('Anbessa'),
+                ),
               ],
               selected: {filter},
               onSelectionChanged: (set) =>
@@ -69,8 +74,9 @@ class ResultsScreen extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.all(16),
             child: FilledButton(
-              onPressed:
-                  selected.length == 2 ? () => context.go('/compare') : null,
+              onPressed: selected.length == 2
+                  ? () => context.go('/compare')
+                  : null,
               child: Text('Compare routes (${selected.length}/2)'),
             ),
           ),
@@ -90,13 +96,17 @@ class _RouteCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final fare = ref.watch(routeFareProvider(route.id));
     final type = route.type == TransportType.anbessa ? 'Anbessa' : 'Minibus';
-    final fareText =
-        fare.value == null ? 'Fare unknown' : 'ETB ${fare.value!.amountEtb}';
+    final fareText = fare.when(
+      loading: () => 'Loading fare...',
+      error: (error, stack) => 'Fare unavailable',
+      data: (value) =>
+          value == null ? 'Fare unknown' : 'ETB ${value.amountEtb}',
+    );
 
     return Card(
       child: ListTile(
         title: Text(route.name),
-        subtitle: Text('$type · $fareText'),
+        subtitle: Text('$type Â· $fareText'),
         trailing: Checkbox(
           value: picked,
           onChanged: (_) =>

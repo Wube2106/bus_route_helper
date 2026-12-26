@@ -1,4 +1,4 @@
-﻿import 'package:bus_route_helper/features/preferences/data/shared_preferences_repository.dart';
+import 'package:bus_route_helper/features/preferences/data/shared_preferences_repository.dart';
 import 'package:bus_route_helper/features/preferences/presentation/preferences_bootstrap.dart';
 import 'package:bus_route_helper/features/preferences/presentation/preferences_providers.dart';
 import 'package:bus_route_helper/features/routes/presentation/providers.dart';
@@ -41,6 +41,41 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Where are you going today?'), findsWidgets);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await database.close();
+  });
+
+  testWidgets('Home screen supports 200 percent text scaling', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    SharedPreferences.setMockInitialValues({});
+    final sharedPreferences = await SharedPreferences.getInstance();
+    final preferencesRepository =
+        SharedPreferencesRepository(sharedPreferences);
+    final database = await createSeededTestDatabase();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          preferencesRepositoryProvider.overrideWithValue(preferencesRepository),
+          preferencesBootstrapProvider.overrideWithValue(
+            const PreferencesBootstrap(
+              lastSearch: null,
+              transportFilter: null,
+              aiConsent: null,
+            ),
+          ),
+        ],
+        child: const BusRouteHelperApp(),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+    expect(find.text('Where are you going today?'), findsWidgets);
+    expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await database.close();

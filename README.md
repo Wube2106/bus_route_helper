@@ -44,16 +44,24 @@ flutter pub get
 ### Run on Chrome
 
 ```bash
-flutter run -d chrome
+flutter run -d chrome --web-port 5000 --dart-define=API_BASE_URL=http://127.0.0.1:8000
 ```
 
 ### Run on Android
 
-Connect an Android device or start an emulator, then run:
+For a physical Android device, start the backend with:
+
+```powershell
+python -m uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000
+```
+
+Then run the Flutter app with your computer LAN IP replacing YOUR_COMPUTER_LAN_IP:
 
 ```bash
-flutter run
+flutter run --dart-define=API_BASE_URL=http://YOUR_COMPUTER_LAN_IP:8000
 ```
+
+Keep the phone and computer on the same network and allow the connection through the computer firewall.
 
 ### Local Database
 
@@ -83,7 +91,7 @@ Do not commit private server credentials or service-account keys.
 
 ## 4. Run the FastAPI REST Backend
 
-The FastAPI backend is maintained separately from the Flutter application's current data-access implementation.
+The FastAPI backend is a separate service consumed by the Flutter application through an HTTP data source and repository abstraction. The route repository tries REST first and falls back to local Drift data when a connection failure prevents the REST service from being reached.
 
 From the repository root, create a Python virtual environment:
 
@@ -112,7 +120,7 @@ pip install -r backend/requirements.txt
 Start the API from the repository root:
 
 ```bash
-uvicorn backend.app.main:app --reload
+python -m uvicorn app.main:app --app-dir backend --reload
 ```
 
 The backend is available at:
@@ -129,7 +137,7 @@ The backend is available at:
 | GET | `/stops?query=` | Search for stops |
 | POST | `/suggestion` | Request a route suggestion |
 
-**Integration status:** The FastAPI backend currently operates as a separate service. The Flutter application does not yet consume these endpoints through an HTTP client. The Flutter application's current route data access uses its repository implementation backed by Drift.
+**Integration status:** REST integration is implemented in the Flutter application using the HTTP client, REST data source, repository, and local Drift fallback.
 
 ## 5. Run Flutter Tests and Analysis
 

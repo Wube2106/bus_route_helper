@@ -23,7 +23,9 @@ class HomeScreen extends ConsumerWidget {
 
     void showMessage() {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Choose where you start and where you go.')),
+        const SnackBar(
+          content: Text('Choose where you start and where you go.'),
+        ),
       );
     }
 
@@ -32,6 +34,15 @@ class HomeScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          ...stops.when(
+            data: (list) => list.isEmpty
+                ? <Widget>[const Text('No stops available.')]
+                : <Widget>[],
+            loading: () => <Widget>[const LinearProgressIndicator()],
+            error: (error, stack) => <Widget>[
+              const Text('Could not load stops. Please try again.'),
+            ],
+          ),
           DropdownMenu<String>(
             key: ValueKey('from-${query.fromId}'),
             label: const Text('From'),
@@ -67,23 +78,25 @@ class HomeScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           ...popular.when(
-            data: (list) => <Widget>[
-              for (final s in list)
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.place_outlined),
-                    title: Text(s.name),
-                    onTap: () {
-                      notifier.setTo(s.id);
-                      if (query.fromId == null) {
-                        showMessage();
-                        return;
-                      }
-                      context.go('/results');
-                    },
-                  ),
-                ),
-            ],
+            data: (list) => list.isEmpty
+                ? <Widget>[const Text('No popular destinations available.')]
+                : <Widget>[
+                    for (final s in list)
+                      Card(
+                        child: ListTile(
+                          leading: const Icon(Icons.place_outlined),
+                          title: Text(s.name),
+                          onTap: () {
+                            notifier.setTo(s.id);
+                            if (query.fromId == null) {
+                              showMessage();
+                              return;
+                            }
+                            context.go('/results');
+                          },
+                        ),
+                      ),
+                  ],
             loading: () => const <Widget>[
               Center(child: CircularProgressIndicator()),
             ],

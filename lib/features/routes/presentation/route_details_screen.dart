@@ -15,17 +15,22 @@ class RouteDetailsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final route = ref.watch(routeByIdProvider(routeId));
+    final routeAsync = ref.watch(routeByIdProvider(routeId));
     final stops = ref.watch(stopsOfRouteProvider(routeId));
     final fare = ref.watch(routeFareProvider(routeId));
     final query = ref.watch(journeyQueryProvider);
 
     Future<void> save(List<Stop> stopList) async {
+      if (stopList.isEmpty) return;
+
       if (ref.read(authStateProvider) == null) {
         context.go('/saved/sign-in');
         return;
       }
-      await ref.read(savedRoutesProvider.notifier).add(
+
+      await ref
+          .read(savedRoutesProvider.notifier)
+          .add(
             SavedRoute(
               routeId: routeId,
               boardStopId: query.fromId ?? stopList.first.id,
@@ -33,86 +38,121 @@ class RouteDetailsScreen extends ConsumerWidget {
               createdAt: DateTime.now(),
             ),
           );
+
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Route saved.')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Route saved.')));
       }
     }
 
-    return Scaffold(
-      appBar: AppBar(title: Text(route.value?.name ?? 'Route Details')),
-      body: stops.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) =>
-            const Center(child: Text('Could not load this route.')),
-        data: (stopList) {
-          final type =
-              route.value?.type == TransportType.anbessa ? 'Anbessa' : 'Minibus';
-          return Column(
-            children: [
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    Card(
-                      child: ListTile(
-                        title: Text(
-                          fare.value == null
-                              ? 'Fare not available for this journey'
-                              : 'ETB ${fare.value!.amountEtb}',
+    return routeAsync.when(
+      loading: () => Scaffold(
+        appBar: AppBar(title: const Text('Route Details')),
+        body: const Center(child: CircularProgressIndicator()),
+      ),
+      error: (error, stack) => Scaffold(
+        appBar: AppBar(title: const Text('Route Details')),
+        body: const Center(
+          child: Text('Could not load route details. Please try again.'),
+        ),
+      ),
+      data: (route) {
+        if (route == null) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Route Details')),
+            body: const Center(child: Text('Route not found.')),
+          );
+        }
+
+        final type = route.type == TransportType.anbessa
+            ? 'Anbessa'
+            : 'Minibus';
+
+        return Scaffold(
+          appBar: AppBar(title: Text(route.name)),
+          body: stops.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (error, stack) => const Center(
+              child: Text('Could not load route stops. Please try again.'),
+            ),
+            data: (stopList) {
+              if (stopList.isEmpty) {
+                return const Center(
+                  child: Text('No stops are available for this route.'),
+                );
+              }
+
+              return Column(
+                children: [
+                  Expanded(
+                    child: ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [
+                        Card(
+                          child: ListTile(
+                            title: fare.when(
+                              loading: () => const Text('Loading fare...'),
+                              error: (error, stack) =>
+                                  const Text('Fare unavailable.'),
+                              data: (value) => Text(
+                                value == null
+                                    ? 'Fare not available for this journey'
+                                    : 'ETB ${value.amountEtb}',
+                              ),
+                            ),
+                            subtitle: Text(type),
+                          ),
                         ),
-                        subtitle: Text(type),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Stops along this route',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    for (final stop in stopList)
-                      ListTile(
-                        leading: Icon(
-                          stop.id == query.fromId || stop.id == query.toId
-                              ? Icons.circle
-                              : Icons.circle_outlined,
+                        const SizedBox(height: 16),
+                        Text(
+                          'Stops along this route',
+                          style: Theme.of(context).textTheme.titleMedium,
                         ),
-                        title: Text(stop.name),
-                        subtitle: stop.id == query.fromId
-                            ? const Text('Board here')
-                            : stop.id == query.toId
+                        for (final stop in stopList)
+                          ListTile(
+                            leading: Icon(
+                              stop.id == query.fromId || stop.id == query.toId
+                                  ? Icons.circle
+                                  : Icons.circle_outlined,
+                            ),
+                            title: Text(stop.name),
+                            subtitle: stop.id == query.fromId
+                                ? const Text('Board here')
+                                : stop.id == query.toId
                                 ? const Text('Get off here')
                                 : null,
-                      ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton(
-                        onPressed: () => save(stopList),
-                        child: const Text('Save route'),
-                      ),
+                          ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: () => context.go('/map?route=$routeId'),
-                        child: const Text('View on map'),
-                      ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton(
+                            onPressed: () => save(stopList),
+                            child: const Text('Save route'),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton(
+                            onPressed: () => context.go('/map?route=$routeId'),
+                            child: const Text('View on map'),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-            ],
-          );
-        },
-      ),
+                  ),
+                ],
+              );
+            },
+          ),
+        );
+      },
     );
   }
 }
