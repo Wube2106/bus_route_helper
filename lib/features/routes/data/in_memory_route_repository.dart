@@ -27,11 +27,13 @@ class InMemoryRouteRepository implements RouteRepository {
     required String boardStopId,
     required String alightStopId,
   }) async {
+    if (boardStopId == alightStopId) return [];
+
     return sampleRoutes.where((route) {
       final stops = sampleRouteStops.where((rs) => rs.routeId == route.id);
       final board = stops.where((rs) => rs.stopId == boardStopId).firstOrNull;
       final alight = stops.where((rs) => rs.stopId == alightStopId).firstOrNull;
-      return board != null && alight != null && board.position < alight.position;
+      return board != null && alight != null && board.position != alight.position;
     }).toList();
   }
 
@@ -42,6 +44,27 @@ class InMemoryRouteRepository implements RouteRepository {
     return [
       for (final rs in ordered) sampleStops.firstWhere((s) => s.id == rs.stopId),
     ];
+  }
+
+  @override
+  Future<List<Stop>> stopsForJourney({
+    required String routeId,
+    required String boardStopId,
+    required String alightStopId,
+  }) async {
+    if (boardStopId == alightStopId) return [];
+
+    final stops = await stopsOfRoute(routeId);
+    final boardIndex = stops.indexWhere((s) => s.id == boardStopId);
+    final alightIndex = stops.indexWhere((s) => s.id == alightStopId);
+
+    if (boardIndex < 0 || alightIndex < 0) return [];
+
+    final start = boardIndex < alightIndex ? boardIndex : alightIndex;
+    final end = boardIndex < alightIndex ? alightIndex : boardIndex;
+    final segment = stops.sublist(start, end + 1);
+
+    return boardIndex < alightIndex ? segment : segment.reversed.toList();
   }
 
   @override

@@ -50,4 +50,59 @@ void main() {
 
     expect(result, isNotEmpty);
   });
+
+  test('finds a route in the reverse direction', () async {
+    final route = sampleRoutes.first;
+    final stops = await repository.stopsOfRoute(route.id);
+
+    expect(stops.length, greaterThan(1));
+
+    final result = await repository.findRoutes(
+      boardStopId: stops.last.id,
+      alightStopId: stops.first.id,
+    );
+
+    expect(result.map((item) => item.id), contains(route.id));
+  });
+
+  test('returns journey stops in reverse boarding order', () async {
+    final route = sampleRoutes.first;
+    final stops = await repository.stopsOfRoute(route.id);
+
+    final result = await repository.stopsForJourney(
+      routeId: route.id,
+      boardStopId: stops.last.id,
+      alightStopId: stops.first.id,
+    );
+
+    expect(
+      result.map((stop) => stop.id).toList(),
+      stops.reversed.map((stop) => stop.id).toList(),
+    );
+  });
+
+  test('returns only the selected journey segment', () async {
+    final route = sampleRoutes.first;
+    final stops = await repository.stopsOfRoute(route.id);
+    expect(stops.length, greaterThan(2));
+
+    final result = await repository.stopsForJourney(
+      routeId: route.id,
+      boardStopId: stops[1].id,
+      alightStopId: stops[2].id,
+    );
+
+    expect(result.map((stop) => stop.id).toList(), [stops[1].id, stops[2].id]);
+  });
+
+  test('rejects identical journey endpoints', () async {
+    final stop = sampleStops.first;
+
+    final routes = await repository.findRoutes(
+      boardStopId: stop.id,
+      alightStopId: stop.id,
+    );
+
+    expect(routes, isEmpty);
+  });
 }

@@ -1,4 +1,4 @@
-﻿# Milestone 1 - Screens, Navigation and State
+# Milestone 1 - Screens, Navigation and State
 
 **Project:** Minibus and Anbessa Bus Route Helper
 **Repository:** [https://github.com/Wube2106/bus_route_helper](https://github.com/Wube2106/bus_route_helper)
@@ -237,8 +237,8 @@ Additional verification has been performed for loading, error, and empty states;
 | Verification | Result | Status |
 |---|---|---|
 | Flutter automated tests | 123 passed. | PASS |
-| Flutter source-line coverage, excluding generated files | 971 / 1,355 — 71.66%; target: 60%. | PASS |
-| Flutter line coverage, including generated files | 1,233 / 2,572 — 47.94%; informational. | RECORDED |
+| Flutter source-line coverage, excluding generated files | 1,033 / 1,407 — 73.42%; target: 60%. | PASS |
+| Flutter line coverage, including generated files | 1,295 / 2,624 — 49.35%; informational. | RECORDED |
 | Flutter static analysis | `flutter analyze --fatal-infos` - No issues found. | PASS |
 | Backend tests | 12 passed, 0 failed; 2 deprecation warnings. | PASS |
 | README setup instructions | Reviewed, including backend and Chrome startup commands. | PASS |

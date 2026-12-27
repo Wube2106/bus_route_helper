@@ -1,7 +1,9 @@
-﻿import 'package:bus_route_helper/features/compare/presentation/compare_providers.dart';
+import 'package:bus_route_helper/features/compare/presentation/compare_providers.dart';
+import 'package:bus_route_helper/features/compare/presentation/compare_view_providers.dart';
 import 'package:bus_route_helper/features/preferences/data/shared_preferences_repository.dart';
 import 'package:bus_route_helper/features/preferences/presentation/preferences_bootstrap.dart';
 import 'package:bus_route_helper/features/preferences/presentation/preferences_providers.dart';
+import 'package:bus_route_helper/features/routes/data/drift_route_repository.dart';
 import 'package:bus_route_helper/features/routes/domain/models.dart';
 import 'package:bus_route_helper/features/routes/presentation/providers.dart';
 import 'package:bus_route_helper/features/search/presentation/search_providers.dart';
@@ -20,9 +22,10 @@ Future<ProviderContainer> makeContainer() async {
   final container = ProviderContainer(
     overrides: [
       appDatabaseProvider.overrideWithValue(database),
-      preferencesRepositoryProvider.overrideWithValue(
-        preferencesRepository,
+      routeRepositoryProvider.overrideWith(
+        (ref) => DriftRouteRepository(database),
       ),
+      preferencesRepositoryProvider.overrideWithValue(preferencesRepository),
       preferencesBootstrapProvider.overrideWithValue(
         const PreferencesBootstrap(
           lastSearch: null,
@@ -67,21 +70,18 @@ void main() {
       expect(await resultIds(container), ['r1', 'r7']);
     });
 
-    test('returns no routes for the reverse direction', () async {
+    test('finds routes for the reverse direction', () async {
       final container = await makeContainer();
       choose(container, 'megenagna', 'mexico');
 
-      expect(await resultIds(container), isEmpty);
+      expect(await resultIds(container), ['r1', 'r7']);
     });
 
     test('finds four routes from Mexico to Ayertena', () async {
       final container = await makeContainer();
       choose(container, 'mexico', 'ayertena');
 
-      expect(
-        await resultIds(container),
-        ['r5', 'r6', 'r11', 'r12'],
-      );
+      expect(await resultIds(container), ['r5', 'r6', 'r11', 'r12']);
     });
   });
 
@@ -90,9 +90,7 @@ void main() {
       final container = await makeContainer();
       choose(container, 'mexico', 'megenagna');
 
-      container
-          .read(typeFilterProvider.notifier)
-          .select(TransportType.minibus);
+      container.read(typeFilterProvider.notifier).select(TransportType.minibus);
 
       expect(await resultIds(container), ['r7']);
     });
@@ -101,9 +99,7 @@ void main() {
       final container = await makeContainer();
       choose(container, 'mexico', 'megenagna');
 
-      container
-          .read(typeFilterProvider.notifier)
-          .select(TransportType.anbessa);
+      container.read(typeFilterProvider.notifier).select(TransportType.anbessa);
 
       expect(await resultIds(container), ['r1']);
     });
@@ -167,6 +163,49 @@ void main() {
         ..toggle('r5');
 
       expect(container.read(compareSelectionProvider), ['r7', 'r5']);
+    });
+    test('compares correct stop counts and fares for all Ayertena routes', () async {
+      final container = await makeContainer();
+      choose(container, 'mexico', 'ayertena');
+      await resultIds(container);
+
+      final selection = container.read(compareSelectionProvider.notifier);
+      selection
+        ..toggle('r5')
+        ..toggle('r6');
+
+      var entries = await container.read(compareEntriesProvider.future);
+      expect(entries.map((entry) => entry.route.id).toList(), ['r5', 'r6']);
+      expect(entries.map((entry) => entry.stopCount).toList(), [4, 5]);
+      expect(entries.map((entry) => entry.fareEtb).toList(), [20, 25]);
+
+      selection.clear();
+      selection
+        ..toggle('r11')
+        ..toggle('r12');
+
+      entries = await container.read(compareEntriesProvider.future);
+      expect(entries.map((entry) => entry.route.id).toList(), ['r11', 'r12']);
+      expect(entries.map((entry) => entry.stopCount).toList(), [4, 5]);
+      expect(entries.map((entry) => entry.fareEtb).toList(), [40, 50]);
+    });
+    test('clears previous selections when the journey changes', () async {
+      final container = await makeContainer();
+
+      choose(container, 'mexico', 'megenagna');
+      await resultIds(container);
+
+      final selection = container.read(compareSelectionProvider.notifier);
+      selection
+        ..toggle('r1')
+        ..toggle('r7');
+
+      expect(container.read(compareSelectionProvider), ['r1', 'r7']);
+
+      choose(container, 'mexico', 'ayertena');
+
+      expect(await resultIds(container), ['r5', 'r6', 'r11', 'r12']);
+      expect(container.read(compareSelectionProvider), isEmpty);
     });
   });
 }

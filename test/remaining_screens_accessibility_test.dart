@@ -28,20 +28,13 @@ const _mexico = Stop(
   longitude: 38.75,
 );
 
-const _bole = Stop(
-  id: 'bole',
-  name: 'Bole',
-  latitude: 8.99,
-  longitude: 38.79,
-);
+const _bole = Stop(id: 'bole', name: 'Bole', latitude: 8.99, longitude: 38.79);
 
 Widget _scaledScreen(Widget screen) {
   return ProviderScope(
     child: MaterialApp(
       home: MediaQuery(
-        data: const MediaQueryData(
-          textScaler: TextScaler.linear(2.0),
-        ),
+        data: const MediaQueryData(textScaler: TextScaler.linear(2.0)),
         child: screen,
       ),
     ),
@@ -75,8 +68,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Compare Routes supports 200 percent text scaling',
-      (tester) async {
+  testWidgets('Compare Routes supports 200 percent text scaling', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1080, 1920);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -97,9 +91,7 @@ void main() {
         ],
         child: MaterialApp(
           home: MediaQuery(
-            data: const MediaQueryData(
-              textScaler: TextScaler.linear(2.0),
-            ),
+            data: const MediaQueryData(textScaler: TextScaler.linear(2.0)),
             child: const CompareScreen(),
           ),
         ),
@@ -112,12 +104,77 @@ void main() {
     expect(find.textContaining('Mexico'), findsWidgets);
     expect(find.text('Mexico - Bole'), findsOneWidget);
     expect(find.text('Mexico - Piazza'), findsOneWidget);
-    expect(find.text('Get AI suggestion'), findsOneWidget);
+    expect(find.text('Get route suggestion'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Search Results supports 200 percent text scaling',
-      (tester) async {
+  testWidgets('Compare Routes stacks cards on narrow screens', (tester) async {
+    tester.view.physicalSize = const Size(390, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          compareEntriesProvider.overrideWith(
+            (ref) async => [
+              (route: _routeOne, stopCount: 5, fareEtb: 25.0),
+              (route: _routeTwo, stopCount: 7, fareEtb: 30.0),
+            ],
+          ),
+          compareJourneyNamesProvider.overrideWith(
+            (ref) async => (from: 'Mexico', to: 'Bole'),
+          ),
+        ],
+        child: const MaterialApp(home: CompareScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final first = tester.getTopLeft(find.text('Mexico - Bole'));
+    final second = tester.getTopLeft(find.text('Mexico - Piazza'));
+
+    expect(second.dy, greaterThan(first.dy));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Compare Routes places cards side by side on wide screens', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          compareEntriesProvider.overrideWith(
+            (ref) async => [
+              (route: _routeOne, stopCount: 5, fareEtb: 25.0),
+              (route: _routeTwo, stopCount: 7, fareEtb: 30.0),
+            ],
+          ),
+          compareJourneyNamesProvider.overrideWith(
+            (ref) async => (from: 'Mexico', to: 'Bole'),
+          ),
+        ],
+        child: const MaterialApp(home: CompareScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final first = tester.getTopLeft(find.text('Mexico - Bole'));
+    final second = tester.getTopLeft(find.text('Mexico - Piazza'));
+
+    expect(second.dx, greaterThan(first.dx));
+    expect(second.dy, closeTo(first.dy, 1));
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('Search Results supports 200 percent text scaling', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1080, 1920);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -126,27 +183,19 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          typeFilterProvider.overrideWith(
-            _TestTypeFilterNotifier.new,
-          ),
-          journeyQueryProvider.overrideWith(
-            _TestJourneyQueryNotifier.new,
-          ),
+          typeFilterProvider.overrideWith(_TestTypeFilterNotifier.new),
+          journeyQueryProvider.overrideWith(_TestJourneyQueryNotifier.new),
           journeyResultsProvider.overrideWith(
             (ref) async => [_routeOne, _routeTwo],
           ),
           stopByIdProvider.overrideWith(
             (ref, id) async => id == 'mexico' ? _mexico : _bole,
           ),
-          routeFareProvider.overrideWith(
-            (ref, id) async => null,
-          ),
+          routeFareProvider.overrideWith((ref, id) async => null),
         ],
         child: MaterialApp(
           home: MediaQuery(
-            data: const MediaQueryData(
-              textScaler: TextScaler.linear(2.0),
-            ),
+            data: const MediaQueryData(textScaler: TextScaler.linear(2.0)),
             child: const ResultsScreen(),
           ),
         ),

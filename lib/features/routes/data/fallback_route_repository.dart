@@ -1,4 +1,4 @@
-﻿import '../domain/models.dart';
+import '../domain/models.dart';
 import '../domain/route_repository.dart';
 import 'remote/route_api_data_source.dart';
 
@@ -98,6 +98,24 @@ class FallbackRouteRepository implements RouteRepository {
         () => local.stopsOfRoute(routeId),
       );
 
+  @override
+  Future<List<Stop>> stopsForJourney({
+    required String routeId,
+    required String boardStopId,
+    required String alightStopId,
+  }) =>
+      _withFallback(
+        () => remote.stopsForJourney(
+          routeId: routeId,
+          boardStopId: boardStopId,
+          alightStopId: alightStopId,
+        ),
+        () => local.stopsForJourney(
+          routeId: routeId,
+          boardStopId: boardStopId,
+          alightStopId: alightStopId,
+        ),
+      );
   @override
   Future<Fare?> fareFor({
     required String routeId,

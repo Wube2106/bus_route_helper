@@ -114,7 +114,7 @@ void main() {
       setup.client.close();
     });
 
-    test('findRoutes matches only routes in the forward direction', () async {
+    test('findRoutes matches routes in either direction', () async {
       final setup = createRepository((request) async {
         return itemsResponse([
           route(id: 'r1', stopIds: ['mexico', 'bole', 'megenagna']),
@@ -123,16 +123,83 @@ void main() {
         ]);
       });
 
-      final result = await setup.repository.findRoutes(
+      final forward = await setup.repository.findRoutes(
         boardStopId: 'mexico',
         alightStopId: 'megenagna',
       );
+      final reverse = await setup.repository.findRoutes(
+        boardStopId: 'megenagna',
+        alightStopId: 'mexico',
+      );
+      final sameStop = await setup.repository.findRoutes(
+        boardStopId: 'mexico',
+        alightStopId: 'mexico',
+      );
 
-      expect(result.map((item) => item.id), ['r1']);
+      expect(forward.map((item) => item.id).toSet(), {'r1', 'r2'});
+      expect(reverse.map((item) => item.id).toSet(), {'r1', 'r2'});
+      expect(sameStop, isEmpty);
 
       setup.client.close();
     });
 
+    test('stopsForJourney returns reverse boarding order', () async {
+      final setup = createRepository((request) async {
+        return http.Response(
+          jsonEncode({
+            'id': 'r1',
+            'stops': [
+              stop(id: 'bole', name: 'Bole', position: 2),
+              stop(id: 'megenagna', name: 'Megenagna', position: 1),
+              stop(id: 'mexico', name: 'Mexico', position: 0),
+            ],
+            'fares': [],
+          }),
+          200,
+        );
+      });
+
+      final result = await setup.repository.stopsForJourney(
+        routeId: 'r1',
+        boardStopId: 'bole',
+        alightStopId: 'mexico',
+      );
+
+      expect(result.map((item) => item.id).toList(), [
+        'bole',
+        'megenagna',
+        'mexico',
+      ]);
+
+      setup.client.close();
+    });
+
+    test('stopsForJourney returns only the selected segment', () async {
+      final setup = createRepository((request) async {
+        return http.Response(
+          jsonEncode({
+            'id': 'r1',
+            'stops': [
+              stop(id: 'mexico', position: 0),
+              stop(id: 'megenagna', name: 'Megenagna', position: 1),
+              stop(id: 'bole', name: 'Bole', position: 2),
+            ],
+            'fares': [],
+          }),
+          200,
+        );
+      });
+
+      final result = await setup.repository.stopsForJourney(
+        routeId: 'r1',
+        boardStopId: 'megenagna',
+        alightStopId: 'bole',
+      );
+
+      expect(result.map((item) => item.id).toList(), ['megenagna', 'bole']);
+
+      setup.client.close();
+    });
     test('stopsOfRoute sorts stops by position', () async {
       final setup = createRepository((request) async {
         return http.Response(

@@ -1,4 +1,4 @@
-﻿# AI Usage — Minibus and Anbessa Bus Route Helper (Milestone 1)
+# AI Usage — Minibus and Anbessa Bus Route Helper (Milestone 1)
 
 ## 1. AI Tools Used
 
@@ -74,10 +74,10 @@ AI suggestions were treated as supporting material. The team remained responsibl
 
 The team performed automated verification during Milestone 2. The recorded results include:
 
-- **Flutter tests:** 78 passed.
+- **Flutter tests:** 137 passed.
 - **Flutter static analysis:** No issues found.
 - **Backend tests:** 12 passed.
-- **Flutter line coverage:** 848 of 2,334 measured lines (36.33%).
+- **Flutter line coverage:** 1,033 of 1,407 measured lines (73.42%).
 
 These figures represent the team's recorded verification results. AI tools did not independently certify the implementation or its quality.
 

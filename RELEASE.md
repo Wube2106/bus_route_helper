@@ -1,4 +1,4 @@
-﻿# Bus Route Helper - Milestone 2 Release and Quality Summary
+# Bus Route Helper - Milestone 2 Release and Quality Summary
 
 ## 1. Project identity
 
@@ -32,9 +32,9 @@ The following results were verified after the latest remediation changes.
 
 | Verification | Verified result | Status |
 |---|---|---|
-| Flutter automated test suite | 123 tests passed. | PASS |
-| Flutter line coverage, excluding generated files | 971 of 1,355 executable lines — 71.66% (target: 60%). | PASS |
-| Flutter line coverage, including generated files | 1,233 of 2,572 lines — 47.94% (informational). | RECORDED |
+| Flutter automated test suite | 137 tests passed. | PASS |
+| Flutter line coverage, excluding generated files | 1,033 of 1,407 executable lines — 73.42% (target: 60%). | PASS |
+| Flutter line coverage, including generated files | 1,295 of 2,624 lines — 49.35% (informational). | RECORDED |
 | Backend automated tests | 12 passed, 0 failed; 2 dependency deprecation warnings. | PASS |
 | Flutter static analysis | `flutter analyze --fatal-infos` - No issues found. | PASS |
 
@@ -85,8 +85,8 @@ The project includes:
 | REST backend integration | Flutter HTTP data source and repository integration implemented. | PASS |
 | Firebase authentication and saved-route storage | Implemented with authenticated-user Firestore rules. | PASS |
 | Loading, error, and empty states | Implemented in relevant application screens. | PASS |
-| Flutter automated tests | 123 tests passed in the latest full run. | PASS |
-| Coverage target | 71.66%, excluding generated files; target is 60%. | PASS |
+| Flutter automated tests | 137 tests passed in the latest full run. | PASS |
+| Coverage target | 73.42%, excluding generated files; target is 60%. | PASS |
 | Backend tests | 12 tests passed in the latest run. | PASS |
 | README setup documentation | Included in project documentation. | PASS |
 | Accessibility documentation | Implementation, automated results, and outstanding manual checks are distinguished. | PASS |
@@ -94,7 +94,7 @@ The project includes:
 
 ## 8. Milestone 2 status
 
-The REST integration remediation and automated verification passed. The latest Flutter test suite passed all 123 tests, source-line coverage excluding generated files reached 71.66%, Flutter static analysis reported no issues, and all 12 backend tests passed.
+The REST integration remediation and automated verification passed. The latest Flutter test suite passed all 137 tests, source-line coverage excluding generated files reached 73.42%, Flutter static analysis reported no issues, and all 12 backend tests passed.
 
 Automated accessibility widget tests passed at 200% text scaling on all seven inventoried feature screens. The source-level colour inventory review and six selected colour-contrast checks also passed.
 

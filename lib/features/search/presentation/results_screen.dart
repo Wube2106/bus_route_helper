@@ -22,7 +22,7 @@ class ResultsScreen extends ConsumerWidget {
     final to = query.toId == null
         ? null
         : ref.watch(stopByIdProvider(query.toId!));
-    final title = '${from?.value?.name ?? '?'} â†’ ${to?.value?.name ?? '?'}';
+    final title = '${from?.value?.name ?? '?'} \u2192 ${to?.value?.name ?? '?'}';
 
     return Scaffold(
       appBar: AppBar(title: Text(title)),
@@ -106,7 +106,7 @@ class _RouteCard extends ConsumerWidget {
     return Card(
       child: ListTile(
         title: Text(route.name),
-        subtitle: Text('$type Â· $fareText'),
+        subtitle: Text('$type \u00B7 $fareText'),
         trailing: Checkbox(
           value: picked,
           onChanged: (_) =>

@@ -2,11 +2,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../routes/domain/models.dart';
 import '../../routes/presentation/providers.dart';
+import '../../search/presentation/search_providers.dart';
 
 /// Ids of the routes the user has picked to compare (at most two).
 class CompareSelectionNotifier extends Notifier<List<String>> {
   @override
-  List<String> build() => [];
+  List<String> build() {
+    // A different journey must never inherit the previous journey's selections.
+    ref.watch(journeyQueryProvider);
+    return [];
+  }
 
   /// Picks a route, or removes it if it was already picked.
   /// A third pick is ignored until one of the two is removed.

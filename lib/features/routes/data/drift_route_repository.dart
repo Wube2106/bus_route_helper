@@ -74,6 +74,7 @@ class DriftRouteRepository implements RouteRepository {
     required String boardStopId,
     required String alightStopId,
   }) async {
+    if (boardStopId == alightStopId) return [];
     final routeStops = await _db.select(_db.routeStops).get();
 
     final boardPositions = {
@@ -91,7 +92,7 @@ class DriftRouteRepository implements RouteRepository {
     final matchingRouteIds = boardPositions.entries
         .where((entry) {
           final alightPosition = alightPositions[entry.key];
-          return alightPosition != null && entry.value < alightPosition;
+          return alightPosition != null && entry.value != alightPosition;
         })
         .map((entry) => entry.key)
         .toList();
@@ -145,6 +146,26 @@ class DriftRouteRepository implements RouteRepository {
     ];
   }
 
+  @override
+  Future<List<domain.Stop>> stopsForJourney({
+    required String routeId,
+    required String boardStopId,
+    required String alightStopId,
+  }) async {
+    if (boardStopId == alightStopId) return [];
+
+    final stops = await stopsOfRoute(routeId);
+    final boardIndex = stops.indexWhere((stop) => stop.id == boardStopId);
+    final alightIndex = stops.indexWhere((stop) => stop.id == alightStopId);
+
+    if (boardIndex < 0 || alightIndex < 0) return [];
+
+    final start = boardIndex < alightIndex ? boardIndex : alightIndex;
+    final end = boardIndex < alightIndex ? alightIndex : boardIndex;
+    final segment = stops.sublist(start, end + 1);
+
+    return boardIndex < alightIndex ? segment : segment.reversed.toList();
+  }
   @override
   Future<domain.Fare?> fareFor({
     required String routeId,

@@ -150,7 +150,8 @@ class RestRouteRepository implements RouteRepository {
       final alightPosition = stopIds.indexOf(alightStopId);
 
       if (boardPosition >= 0 &&
-          alightPosition > boardPosition) {
+          alightPosition >= 0 &&
+          boardPosition != alightPosition) {
         matchingRoutes.add(_mapRoute(route));
       }
     }
@@ -181,12 +182,31 @@ class RestRouteRepository implements RouteRepository {
     }).toList();
 
     stops.sort(
-      (a, b) => _integer(a, 'position').compareTo(
-        _integer(b, 'position'),
-      ),
+      (a, b) => _integer(a, 'position').compareTo(_integer(b, 'position')),
     );
 
     return stops.map(_mapStop).toList();
+  }
+
+  @override
+  Future<List<domain.Stop>> stopsForJourney({
+    required String routeId,
+    required String boardStopId,
+    required String alightStopId,
+  }) async {
+    if (boardStopId == alightStopId) return [];
+
+    final stops = await stopsOfRoute(routeId);
+    final boardIndex = stops.indexWhere((stop) => stop.id == boardStopId);
+    final alightIndex = stops.indexWhere((stop) => stop.id == alightStopId);
+
+    if (boardIndex < 0 || alightIndex < 0) return [];
+
+    final start = boardIndex < alightIndex ? boardIndex : alightIndex;
+    final end = boardIndex > alightIndex ? boardIndex : alightIndex;
+    final segment = stops.sublist(start, end + 1);
+
+    return boardIndex < alightIndex ? segment : segment.reversed.toList();
   }
 
   int _integer(Map<String, dynamic> json, String key) {

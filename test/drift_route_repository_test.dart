@@ -1,4 +1,4 @@
-﻿import 'package:bus_route_helper/features/routes/data/database/app_database.dart';
+import 'package:bus_route_helper/features/routes/data/database/app_database.dart';
 import 'package:bus_route_helper/features/routes/data/drift_route_repository.dart';
 import 'package:bus_route_helper/features/routes/domain/models.dart';
 import 'package:drift/drift.dart' show Value;
@@ -15,7 +15,9 @@ void main() {
     database = AppDatabase.forTesting(NativeDatabase.memory());
     repository = DriftRouteRepository(database);
 
-    await database.into(database.stops).insert(
+    await database
+        .into(database.stops)
+        .insert(
           StopsCompanion.insert(
             id: 'mexico',
             name: 'Mexico',
@@ -25,7 +27,9 @@ void main() {
           ),
         );
 
-    await database.into(database.stops).insert(
+    await database
+        .into(database.stops)
+        .insert(
           StopsCompanion.insert(
             id: 'megenagna',
             name: 'Megenagna',
@@ -35,7 +39,9 @@ void main() {
           ),
         );
 
-    await database.into(database.stops).insert(
+    await database
+        .into(database.stops)
+        .insert(
           StopsCompanion.insert(
             id: 'bole',
             name: 'Bole',
@@ -44,7 +50,9 @@ void main() {
           ),
         );
 
-    await database.into(database.busRoutes).insert(
+    await database
+        .into(database.busRoutes)
+        .insert(
           BusRoutesCompanion.insert(
             id: 'route_forward',
             name: 'Mexico - Megenagna - Bole',
@@ -52,7 +60,9 @@ void main() {
           ),
         );
 
-    await database.into(database.busRoutes).insert(
+    await database
+        .into(database.busRoutes)
+        .insert(
           BusRoutesCompanion.insert(
             id: 'route_reverse',
             name: 'Bole - Megenagna - Mexico',
@@ -95,7 +105,9 @@ void main() {
       ]);
     });
 
-    await database.into(database.fares).insert(
+    await database
+        .into(database.fares)
+        .insert(
           FaresCompanion.insert(
             routeId: 'route_forward',
             fromStopId: 'mexico',
@@ -114,10 +126,7 @@ void main() {
     test('returns only popular stops', () async {
       final result = await repository.popularStops();
 
-      expect(result.map((stop) => stop.id).toSet(), {
-        'mexico',
-        'megenagna',
-      });
+      expect(result.map((stop) => stop.id).toSet(), {'mexico', 'megenagna'});
       expect(result, hasLength(2));
     });
 
@@ -150,23 +159,83 @@ void main() {
       expect(missing, isNull);
     });
 
-    test('finds routes travelling in the requested direction', () async {
-      final result = await repository.findRoutes(
+    test('finds routes in either direction', () async {
+      final forward = await repository.findRoutes(
         boardStopId: 'mexico',
         alightStopId: 'bole',
       );
+      final reverse = await repository.findRoutes(
+        boardStopId: 'bole',
+        alightStopId: 'mexico',
+      );
 
-      expect(result, hasLength(1));
-      expect(result.single.id, 'route_forward');
+      expect(forward.map((route) => route.id).toSet(), {
+        'route_forward',
+        'route_reverse',
+      });
+      expect(reverse.map((route) => route.id).toSet(), {
+        'route_forward',
+        'route_reverse',
+      });
     });
 
+    test('returns journey stops in reverse boarding order', () async {
+      final result = await repository.stopsForJourney(
+        routeId: 'route_forward',
+        boardStopId: 'bole',
+        alightStopId: 'mexico',
+      );
+
+      expect(result.map((stop) => stop.id).toList(), [
+        'bole',
+        'megenagna',
+        'mexico',
+      ]);
+    });
+
+    test('returns only the selected journey segment', () async {
+      final result = await repository.stopsForJourney(
+        routeId: 'route_forward',
+        boardStopId: 'megenagna',
+        alightStopId: 'mexico',
+      );
+
+      expect(result.map((stop) => stop.id).toList(), ['megenagna', 'mexico']);
+    });
+
+    test('returns empty journey stops for invalid endpoints', () async {
+      final sameStop = await repository.stopsForJourney(
+        routeId: 'route_forward',
+        boardStopId: 'mexico',
+        alightStopId: 'mexico',
+      );
+      final missingStop = await repository.stopsForJourney(
+        routeId: 'route_forward',
+        boardStopId: 'unknown',
+        alightStopId: 'bole',
+      );
+
+      expect(sameStop, isEmpty);
+      expect(missingStop, isEmpty);
+    });
+
+    test('does not assume a reverse fare exists', () async {
+      final reverseFare = await repository.fareFor(
+        routeId: 'route_forward',
+        fromStopId: 'bole',
+        toStopId: 'mexico',
+      );
+
+      expect(reverseFare, isNull);
+    });
     test('returns route stops in their correct order', () async {
       final result = await repository.stopsOfRoute('route_forward');
 
-      expect(
-        result.map((stop) => stop.id).toList(),
-        ['mexico', 'megenagna', 'bole'],
-      );
+      expect(result.map((stop) => stop.id).toList(), [
+        'mexico',
+        'megenagna',
+        'bole',
+      ]);
     });
 
     test('returns an empty list for an unknown route', () async {
@@ -194,6 +263,3 @@ void main() {
     });
   });
 }
-
-
-

@@ -1,4 +1,4 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../preferences/presentation/preferences_providers.dart';
 import '../../routes/presentation/providers.dart';
@@ -9,13 +9,18 @@ import 'suggestion_providers.dart';
 
 class SuggestionController extends AsyncNotifier<Suggestion?> {
   @override
-  Future<Suggestion?> build() async => null;
+  Future<Suggestion?> build() async {
+    ref.watch(journeyQueryProvider);
+    ref.watch(compareSelectionProvider);
+    ref.watch(preferenceProvider);
+    return null;
+  }
 
   Future<void> request() async {
     if (ref.read(aiConsentProvider) != true) {
       state = AsyncError(
         const SuggestionException(
-          'AI suggestions require your consent. You can still compare routes without AI.',
+          'Route suggestions require your consent. You can still compare routes without a suggestion.',
         ),
         StackTrace.current,
       );
@@ -51,7 +56,11 @@ class SuggestionController extends AsyncNotifier<Suggestion?> {
 
       final options = await Future.wait(
         routes.map((route) async {
-          final stops = await repository.stopsOfRoute(route.id);
+          final stops = await repository.stopsForJourney(
+            routeId: route.id,
+            boardStopId: query.fromId!,
+            alightStopId: query.toId!,
+          );
           final fare = await repository.fareFor(
             routeId: route.id,
             fromStopId: query.fromId!,
@@ -68,7 +77,9 @@ class SuggestionController extends AsyncNotifier<Suggestion?> {
         }),
       );
 
-      return ref.read(suggestionServiceProvider).suggest(
+      return ref
+          .read(suggestionServiceProvider)
+          .suggest(
             fromName: fromStop.name,
             toName: toStop.name,
             preference: preference,
@@ -80,5 +91,5 @@ class SuggestionController extends AsyncNotifier<Suggestion?> {
 
 final suggestionControllerProvider =
     AsyncNotifierProvider<SuggestionController, Suggestion?>(
-  SuggestionController.new,
-);
+      SuggestionController.new,
+    );

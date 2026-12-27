@@ -75,12 +75,16 @@ class _RouteMap extends ConsumerWidget {
               child: Container(
                 width: double.infinity,
                 color: colors.surfaceContainerHighest,
-                child: CustomPaint(
-                  painter: RoutePainter(
+                child: Semantics(
+                  container: true,
+                  label: 'Route map. Stops in order: ${stopList.map((stop) => stop.name).join(', ')}',
+                  child: CustomPaint(
+                    painter: RoutePainter(
                     stops: stopList,
                     lineColor: colors.primary,
                     dotColor: colors.primary,
                     textColor: colors.onSurface,
+                  ),
                   ),
                 ),
               ),

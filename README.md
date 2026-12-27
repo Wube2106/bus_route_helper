@@ -139,6 +139,8 @@ The backend is available at:
 
 **Integration status:** REST integration is implemented in the Flutter application using the HTTP client, REST data source, repository, and local Drift fallback.
 
+**Suggestion behavior:** The `/suggestion` endpoint uses a deterministic, preference-based algorithm; it is not a generative AI service.
+
 ## 5. Run Flutter Tests and Analysis
 
 Run the Flutter test suite:

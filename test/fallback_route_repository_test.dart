@@ -58,7 +58,11 @@ class FakeRouteRepository implements RouteRepository {
 
   @override
   Future<List<Stop>> stopsOfRoute(String routeId) => _result([sampleStop]);
-
+  @override  Future<List<Stop>> stopsForJourney({
+    required String routeId,
+    required String boardStopId,
+    required String alightStopId,
+  }) => _result([sampleStop]);
   @override
   Future<Fare?> fareFor({
     required String routeId,
@@ -87,6 +91,14 @@ void main() {
       );
       expect(await repository.stopsOfRoute('r1'), [remote.sampleStop]);
       expect(
+        await repository.stopsForJourney(
+          routeId: 'r1',
+          boardStopId: 'mexico',
+          alightStopId: 'megenagna',
+        ),
+        [remote.sampleStop],
+      );
+      expect(
         await repository.fareFor(
           routeId: 'r1',
           fromStopId: 'mexico',
@@ -95,7 +107,7 @@ void main() {
         remote.sampleFare,
       );
 
-      expect(remote.calls, 7);
+      expect(remote.calls, 8);
       expect(local.calls, 0);
     });
 

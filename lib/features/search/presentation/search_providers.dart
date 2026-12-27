@@ -15,10 +15,7 @@ class JourneyQueryNotifier extends Notifier<JourneyQuery> {
   JourneyQuery build() {
     final lastSearch = ref.watch(preferencesBootstrapProvider).lastSearch;
 
-    return (
-      fromId: lastSearch?.fromStopId,
-      toId: lastSearch?.toStopId,
-    );
+    return (fromId: lastSearch?.fromStopId, toId: lastSearch?.toStopId);
   }
 
   void setFrom(String? id) {
@@ -37,11 +34,10 @@ class JourneyQueryNotifier extends Notifier<JourneyQuery> {
     if (current.fromId == null || current.toId == null) return;
 
     unawaited(
-      ref.read(preferencesRepositoryProvider).writeLastSearch(
-            LastSearch(
-              fromStopId: current.fromId!,
-              toStopId: current.toId!,
-            ),
+      ref
+          .read(preferencesRepositoryProvider)
+          .writeLastSearch(
+            LastSearch(fromStopId: current.fromId!, toStopId: current.toId!),
           ),
     );
   }
@@ -49,8 +45,8 @@ class JourneyQueryNotifier extends Notifier<JourneyQuery> {
 
 final journeyQueryProvider =
     NotifierProvider<JourneyQueryNotifier, JourneyQuery>(
-  JourneyQueryNotifier.new,
-);
+      JourneyQueryNotifier.new,
+    );
 
 /// Routes that go from the chosen start to the chosen destination,
 /// narrowed by the type filter (All / Minibus / Anbessa).
@@ -59,10 +55,9 @@ final journeyResultsProvider = FutureProvider<List<BusRoute>>((ref) async {
   final filter = ref.watch(typeFilterProvider);
   if (query.fromId == null || query.toId == null) return [];
 
-  final routes = await ref.watch(routeRepositoryProvider).findRoutes(
-        boardStopId: query.fromId!,
-        alightStopId: query.toId!,
-      );
+  final routes = await ref
+      .watch(routeRepositoryProvider)
+      .findRoutes(boardStopId: query.fromId!, alightStopId: query.toId!);
   if (filter == null) return routes;
   return routes.where((r) => r.type == filter).toList();
 });
@@ -71,7 +66,9 @@ final journeyResultsProvider = FutureProvider<List<BusRoute>>((ref) async {
 final routeFareProvider = FutureProvider.family<Fare?, String>((ref, routeId) {
   final query = ref.watch(journeyQueryProvider);
   if (query.fromId == null || query.toId == null) return null;
-  return ref.watch(routeRepositoryProvider).fareFor(
+  return ref
+      .watch(routeRepositoryProvider)
+      .fareFor(
         routeId: routeId,
         fromStopId: query.fromId!,
         toStopId: query.toId!,
@@ -92,6 +89,5 @@ final routeByIdProvider = FutureProvider.family<BusRoute?, String>(
 );
 
 final stopsOfRouteProvider = FutureProvider.family<List<Stop>, String>(
-  (ref, routeId) =>
-      ref.watch(routeRepositoryProvider).stopsOfRoute(routeId),
+  (ref, routeId) => ref.watch(routeRepositoryProvider).stopsOfRoute(routeId),
 );
