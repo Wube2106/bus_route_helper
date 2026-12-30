@@ -2,64 +2,62 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../preferences/presentation/preferences_providers.dart';
 import '../../routes/domain/models.dart';
+import '../../routes/presentation/fare_presentation.dart';
 import '../domain/suggestion_service.dart';
 import 'compare_view_providers.dart';
+import 'ai_consent_provider.dart';
 import 'suggestion_controller.dart';
 import 'suggestion_providers.dart';
 
 class CompareScreen extends ConsumerWidget {
   const CompareScreen({super.key});
 
-  Future<void> _requestSuggestion(BuildContext context, WidgetRef ref) async {
-    var consent = ref.read(aiConsentProvider);
-
-    if (consent == null) {
-      consent = await showDialog<bool>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('Route suggestion consent'),
-          content: const Text(
-            'To generate a route suggestion, the app sends your journey '
-            'start and destination names, your selected suggestion preference, '
-            'and details of the two compared routes (route ID, transport type, '
-            'number of stops, and fare) to the suggestion service. '
-            'Do you agree to this data being sent?',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Decline'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Agree'),
-            ),
-          ],
-        ),
-      );
-
-      // Dismissing the dialog is not an explicit decision.
-      if (consent == null) return;
-
-      await ref.read(aiConsentProvider.notifier).setConsent(consent);
-    }
-
-    if (!context.mounted) return;
-
-    if (!consent) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Route suggestion was not requested. You can still compare the routes.',
-          ),
-        ),
-      );
-      return;
-    }
-
+  Future<void> _requestSuggestion(WidgetRef ref) async {
     await ref.read(suggestionControllerProvider.notifier).request();
+  }
+
+  Future<void> _hostedOptions(BuildContext context, WidgetRef ref) async {
+    final choice = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Hosted AI suggestions'),
+        content: const Text(
+          'If you allow this request, your selected stop IDs, route IDs and '
+          'preference will be sent to the Bus Route Helper backend and '
+          'processed by OpenAI. Your account details are not sent. '
+          'You can switch back to local suggestions at any time.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Use local only'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Allow and request'),
+          ),
+        ],
+      ),
+    );
+    if (!context.mounted || choice == null) return;
+    try {
+      await ref.read(aiConsentProvider.notifier).setConsent(choice);
+      if (!context.mounted) return;
+      await ref
+          .read(suggestionControllerProvider.notifier)
+          .request(hosted: choice);
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not update AI consent.')),
+        );
+      }
+    }
   }
 
   @override
@@ -72,6 +70,7 @@ class CompareScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
+          tooltip: 'Back to results',
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go('/results'),
         ),
@@ -160,14 +159,19 @@ class CompareScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               OutlinedButton(
-                onPressed: () => _requestSuggestion(context, ref),
+                onPressed: () => _requestSuggestion(ref),
                 child: const Text('Get route suggestion'),
+              ),
+              OutlinedButton(
+                onPressed: suggestion.isLoading
+                    ? null
+                    : () => _hostedOptions(context, ref),
+                child: const Text('Hosted AI options'),
               ),
               const SizedBox(height: 8),
               const Text(
-                'Suggestions are generated automatically using your selected '
-                'preference and route information. They may not always be '
-                'accurate. Please verify route details before travelling.',
+                'Local suggestions use recorded route information. Hosted AI '
+                'is optional. Verify route details before travelling.',
               ),
               const SizedBox(height: 12),
               suggestion.when(
@@ -186,10 +190,13 @@ class CompareScreen extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Route suggestion',
+                                result.hosted
+                                    ? 'Hosted AI suggestion'
+                                    : 'Local route suggestion',
                                 style: Theme.of(context).textTheme.titleSmall,
                               ),
                               const SizedBox(height: 4),
+                              if (result.notice != null) Text(result.notice!),
                               Text(result.reason),
                             ],
                           ),
@@ -214,7 +221,9 @@ class _CompareCard extends StatelessWidget {
     final type = entry.route.type == TransportType.anbessa
         ? 'Anbessa'
         : 'Minibus';
-    final fare = entry.fareEtb == null ? 'unknown' : 'ETB ${entry.fareEtb}';
+    final fare = entry.fare == null
+        ? 'No recorded fare'
+        : formatRecordedFare(entry.fare!);
 
     return Card(
       child: Padding(

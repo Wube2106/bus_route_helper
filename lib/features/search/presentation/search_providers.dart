@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../routes/domain/models.dart';
+import '../../routes/data/passenger_stations.dart';
 import '../../routes/presentation/providers.dart';
 import '../../preferences/domain/last_search.dart';
 import '../../preferences/presentation/preferences_providers.dart';
@@ -13,7 +14,9 @@ typedef JourneyQuery = ({String? fromId, String? toId});
 class JourneyQueryNotifier extends Notifier<JourneyQuery> {
   @override
   JourneyQuery build() {
-    final lastSearch = ref.watch(preferencesBootstrapProvider).lastSearch;
+    // Bootstrap initializes the journey once. Later preference updates must
+    // not replace selections made during the current session.
+    final lastSearch = ref.read(preferencesBootstrapProvider).lastSearch;
 
     return (fromId: lastSearch?.fromStopId, toId: lastSearch?.toStopId);
   }
@@ -25,6 +28,11 @@ class JourneyQueryNotifier extends Notifier<JourneyQuery> {
 
   void setTo(String? id) {
     state = (fromId: state.fromId, toId: id);
+    _persistIfComplete();
+  }
+
+  void setJourney({required String fromId, required String toId}) {
+    state = (fromId: fromId, toId: toId);
     _persistIfComplete();
   }
 
@@ -55,23 +63,41 @@ final journeyResultsProvider = FutureProvider<List<BusRoute>>((ref) async {
   final filter = ref.watch(typeFilterProvider);
   if (query.fromId == null || query.toId == null) return [];
 
-  final routes = await ref
-      .watch(routeRepositoryProvider)
-      .findRoutes(boardStopId: query.fromId!, alightStopId: query.toId!);
+  final routes = await findPassengerRoutes(
+    ref.watch(routeRepositoryProvider),
+    fromId: query.fromId!,
+    toId: query.toId!,
+  );
   if (filter == null) return routes;
   return routes.where((r) => r.type == filter).toList();
 });
 
+/// The actual stop IDs used by this route for the current passenger selection.
+final resolvedRouteJourneyProvider =
+    FutureProvider.family<RouteJourneyStops?, String>((ref, routeId) {
+      final query = ref.watch(journeyQueryProvider);
+      if (query.fromId == null || query.toId == null) return null;
+      return resolveRouteJourney(
+        ref.watch(routeRepositoryProvider),
+        routeId: routeId,
+        fromId: query.fromId!,
+        toId: query.toId!,
+      );
+    });
+
 /// The fare of one route for the current journey (null if unknown).
-final routeFareProvider = FutureProvider.family<Fare?, String>((ref, routeId) {
-  final query = ref.watch(journeyQueryProvider);
-  if (query.fromId == null || query.toId == null) return null;
+final routeFareProvider = FutureProvider.family<Fare?, String>((
+  ref,
+  routeId,
+) async {
+  final stops = await ref.watch(resolvedRouteJourneyProvider(routeId).future);
+  if (stops == null) return null;
   return ref
       .watch(routeRepositoryProvider)
       .fareFor(
         routeId: routeId,
-        fromStopId: query.fromId!,
-        toStopId: query.toId!,
+        fromStopId: stops.fromId,
+        toStopId: stops.toId,
       );
 });
 

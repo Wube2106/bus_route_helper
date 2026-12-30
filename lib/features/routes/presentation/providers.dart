@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -7,7 +7,7 @@ import '../../../core/config/api_config.dart';
 import '../data/database/app_database.dart'
     hide Stop, BusRoute, Fare, RouteStop;
 import '../data/drift_route_repository.dart';
-import '../data/fallback_route_repository.dart';
+import '../data/passenger_stations.dart';
 import '../data/remote/route_api_data_source.dart';
 import '../data/rest_route_repository.dart';
 import '../domain/models.dart';
@@ -40,9 +40,7 @@ final routeApiDataSourceProvider = Provider<RouteApiDataSource>((ref) {
 
 /// Provides the remote REST repository.
 final restRouteRepositoryProvider = Provider<RouteRepository>((ref) {
-  return RestRouteRepository(
-    ref.watch(routeApiDataSourceProvider),
-  );
+  return RestRouteRepository(ref.watch(routeApiDataSourceProvider));
 });
 
 /// Provides the local Drift repository.
@@ -50,18 +48,19 @@ final driftRouteRepositoryProvider = Provider<RouteRepository>((ref) {
   return DriftRouteRepository(ref.watch(appDatabaseProvider));
 });
 
-/// Uses REST first and falls back to Drift when the API is unavailable.
+/// Uses the validated, bundled GTFS dataset for all active journey data.
 final routeRepositoryProvider = Provider<RouteRepository>((ref) {
-  return FallbackRouteRepository(
-    remote: ref.watch(restRouteRepositoryProvider),
-    local: ref.watch(driftRouteRepositoryProvider),
-  );
+  return ref.watch(driftRouteRepositoryProvider);
 });
 
 /// Popular destinations for the Home screen.
-final popularStopsProvider = FutureProvider<List<Stop>>(
-  (ref) => ref.watch(routeRepositoryProvider).popularStops(),
-);
+final popularStopsProvider = FutureProvider<List<Stop>>((ref) async {
+  final repository = ref.watch(routeRepositoryProvider);
+  final stops = await Future.wait(
+    popularPassengerStops.keys.map(repository.stopById),
+  );
+  return stops.whereType<Stop>().toList();
+});
 
 /// The type filter on Route Results: null means "All".
 class TypeFilterNotifier extends Notifier<TransportType?> {

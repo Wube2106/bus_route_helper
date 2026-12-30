@@ -29,11 +29,11 @@ class RoutePainter extends CustomPainter {
     final lonSpan = (maxLon - minLon) == 0 ? 1 : maxLon - minLon;
 
     Offset toPoint(Stop s) => Offset(
-          padding + (s.longitude - minLon) / lonSpan * (size.width - 2 * padding),
-          size.height -
-              padding -
-              (s.latitude - minLat) / latSpan * (size.height - 2 * padding),
-        );
+      padding + (s.longitude - minLon) / lonSpan * (size.width - 2 * padding),
+      size.height -
+          padding -
+          (s.latitude - minLat) / latSpan * (size.height - 2 * padding),
+    );
 
     final points = stops.map(toPoint).toList();
     final linePaint = Paint()
@@ -49,7 +49,11 @@ class RoutePainter extends CustomPainter {
 
     for (var i = 0; i < points.length; i++) {
       final isEnd = i == 0 || i == points.length - 1;
-      canvas.drawCircle(points[i], isEnd ? 9 : 7, Paint()..color = Colors.white);
+      canvas.drawCircle(
+        points[i],
+        isEnd ? 9 : 7,
+        Paint()..color = Colors.white,
+      );
       canvas.drawCircle(
         points[i],
         isEnd ? 9 : 7,

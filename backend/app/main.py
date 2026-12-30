@@ -1,9 +1,18 @@
-from fastapi import FastAPI, HTTPException, Query, Request
+import asyncio
+import logging
+
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
-from .data import FARES, ROUTES, STOPS
+from .data import FARES, ROUTES, STOPS, ROUTE_POSITIONS
+from .ai_limits import AiRequestLimits
+from .config import cors_settings
+from .hosted_ai import (
+    AiFailure, HostedRequest, HostedResponse, RecommendationProvider,
+    candidates, get_provider, validate_decision,
+)
 from .schemas import (
     RouteDetailResponse,
     RouteListResponse,
@@ -19,9 +28,13 @@ app = FastAPI(
     description="REST API for route, stop, fare, and M2 suggestion data.",
 )
 
+app.add_middleware(AiRequestLimits)
+
+allowed_origins, origin_regex = cors_settings()
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
+    allow_origins=allowed_origins,
+    allow_origin_regex=origin_regex,
     allow_credentials=False,
     allow_methods=["GET", "POST"],
     allow_headers=["Accept", "Content-Type"],
@@ -86,7 +99,7 @@ def get_route(route_id: str):
 
     stops_by_id = {stop["id"]: stop for stop in STOPS}
     route_stops = []
-    for position, stop_id in enumerate(route["stopIds"]):
+    for position, stop_id in zip(ROUTE_POSITIONS[route_id], route["stopIds"]):
         stop = stops_by_id.get(stop_id)
         if stop is None:
             # This indicates broken server-side sample data, not a user error.
@@ -188,7 +201,42 @@ def choose_suggestion(request: SuggestionRequest) -> tuple[object, str]:
 
 @app.post("/suggestion", response_model=SuggestionResponse)
 def get_suggestion(request: SuggestionRequest):
-    """Return the same deterministic preference behavior as the M1 fake service."""
+    """Suggest only options with a fare recorded for the supplied route."""
+    fares = {fare["routeId"]: fare["amountEtb"] for fare in FARES}
+    types = {route["id"]: route["type"] for route in ROUTES}
+    if any(fares.get(option.routeId) != option.fareEtb
+           or types.get(option.routeId) != option.type for option in request.options):
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "fare_mismatch",
+                    "message": "An option does not match a confirmed route fare."},
+        )
     selected, reason = choose_suggestion(request)
     # M1's Suggestion model contains routeId and reason; do not add routeName.
     return {"routeId": selected.routeId, "reason": reason}
+
+
+@app.post("/ai/suggestion", response_model=HostedResponse)
+async def hosted_suggestion(
+    request: HostedRequest,
+    provider: RecommendationProvider = Depends(get_provider),
+):
+    try:
+        options = candidates(request)
+        decision = await asyncio.wait_for(
+            provider.recommend(options, request.preference), timeout=20)
+        return validate_decision(decision, options, request.preference)
+    except asyncio.TimeoutError:
+        raise HTTPException(status_code=504, detail={
+            "code": "provider_timeout", "message": "AI suggestion timed out."
+        }) from None
+    except AiFailure as exc:
+        logging.getLogger(__name__).warning("AI request rejected: %s", exc.code)
+        raise HTTPException(status_code=exc.status, detail={
+            "code": exc.code, "message": "AI suggestion is unavailable for this request."
+        }) from None
+    except Exception:
+        logging.getLogger(__name__).warning("AI request failed")
+        raise HTTPException(status_code=502, detail={
+            "code": "invalid_provider_response", "message": "AI suggestion is unavailable."
+        }) from None

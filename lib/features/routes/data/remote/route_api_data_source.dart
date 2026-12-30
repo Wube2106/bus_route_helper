@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -6,18 +6,15 @@ import 'package:http/http.dart' as http;
 
 /// Represents an unsuccessful or invalid REST API response.
 class RouteApiException implements Exception {
-  const RouteApiException({
-    required this.message,
-    this.statusCode,
-    this.code,
-  });
+  const RouteApiException({required this.message, this.statusCode, this.code});
 
   final String message;
   final int? statusCode;
   final String? code;
 
   @override
-  String toString() => 'RouteApiException: $message'
+  String toString() =>
+      'RouteApiException: $message'
       '${statusCode == null ? '' : ' (HTTP $statusCode)'}';
 }
 
@@ -44,9 +41,8 @@ class RouteApiDataSource {
   }
 
   Future<List<Map<String, dynamic>>> getStops({String query = ''}) async {
-    final uri = Uri.parse('$baseUrl/stops').replace(
-      queryParameters: {'query': query},
-    );
+    final uri = Uri.parse('$baseUrl/stops')
+        .replace(queryParameters: {'query': query});
     final data = await _getUri(uri);
     return _readItems(data);
   }
@@ -58,10 +54,7 @@ class RouteApiDataSource {
   Future<Map<String, dynamic>> _getUri(Uri uri) async {
     try {
       final response = await client
-          .get(
-            uri,
-            headers: const {'Accept': 'application/json'},
-          )
+          .get(uri, headers: const {'Accept': 'application/json'})
           .timeout(timeout);
 
       final body = utf8.decode(response.bodyBytes);
@@ -79,9 +72,7 @@ class RouteApiDataSource {
 
       if (response.statusCode < 200 || response.statusCode >= 300) {
         final detail = decoded is Map ? decoded['detail'] : null;
-        final message = detail is Map
-            ? detail['message']?.toString()
-            : null;
+        final message = detail is Map ? detail['message']?.toString() : null;
         final code = detail is Map ? detail['code']?.toString() : null;
 
         throw RouteApiException(

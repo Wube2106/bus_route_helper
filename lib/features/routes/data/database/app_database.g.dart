@@ -1270,6 +1270,365 @@ class FaresCompanion extends UpdateCompanion<Fare> {
   }
 }
 
+class $RouteShapePointsTable extends RouteShapePoints
+    with TableInfo<$RouteShapePointsTable, RouteShapePoint> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RouteShapePointsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _routeIdMeta = const VerificationMeta(
+    'routeId',
+  );
+  @override
+  late final GeneratedColumn<String> routeId = GeneratedColumn<String>(
+    'route_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES bus_routes (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _latitudeMeta = const VerificationMeta(
+    'latitude',
+  );
+  @override
+  late final GeneratedColumn<double> latitude = GeneratedColumn<double>(
+    'latitude',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _longitudeMeta = const VerificationMeta(
+    'longitude',
+  );
+  @override
+  late final GeneratedColumn<double> longitude = GeneratedColumn<double>(
+    'longitude',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    routeId,
+    position,
+    latitude,
+    longitude,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'route_shape_points';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RouteShapePoint> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('route_id')) {
+      context.handle(
+        _routeIdMeta,
+        routeId.isAcceptableOrUnknown(data['route_id']!, _routeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_routeIdMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('latitude')) {
+      context.handle(
+        _latitudeMeta,
+        latitude.isAcceptableOrUnknown(data['latitude']!, _latitudeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_latitudeMeta);
+    }
+    if (data.containsKey('longitude')) {
+      context.handle(
+        _longitudeMeta,
+        longitude.isAcceptableOrUnknown(data['longitude']!, _longitudeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_longitudeMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {routeId, position},
+  ];
+  @override
+  RouteShapePoint map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RouteShapePoint(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      routeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}route_id'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      latitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}latitude'],
+      )!,
+      longitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}longitude'],
+      )!,
+    );
+  }
+
+  @override
+  $RouteShapePointsTable createAlias(String alias) {
+    return $RouteShapePointsTable(attachedDatabase, alias);
+  }
+}
+
+class RouteShapePoint extends DataClass implements Insertable<RouteShapePoint> {
+  final int id;
+  final String routeId;
+  final int position;
+  final double latitude;
+  final double longitude;
+  const RouteShapePoint({
+    required this.id,
+    required this.routeId,
+    required this.position,
+    required this.latitude,
+    required this.longitude,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['route_id'] = Variable<String>(routeId);
+    map['position'] = Variable<int>(position);
+    map['latitude'] = Variable<double>(latitude);
+    map['longitude'] = Variable<double>(longitude);
+    return map;
+  }
+
+  RouteShapePointsCompanion toCompanion(bool nullToAbsent) {
+    return RouteShapePointsCompanion(
+      id: Value(id),
+      routeId: Value(routeId),
+      position: Value(position),
+      latitude: Value(latitude),
+      longitude: Value(longitude),
+    );
+  }
+
+  factory RouteShapePoint.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RouteShapePoint(
+      id: serializer.fromJson<int>(json['id']),
+      routeId: serializer.fromJson<String>(json['routeId']),
+      position: serializer.fromJson<int>(json['position']),
+      latitude: serializer.fromJson<double>(json['latitude']),
+      longitude: serializer.fromJson<double>(json['longitude']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'routeId': serializer.toJson<String>(routeId),
+      'position': serializer.toJson<int>(position),
+      'latitude': serializer.toJson<double>(latitude),
+      'longitude': serializer.toJson<double>(longitude),
+    };
+  }
+
+  RouteShapePoint copyWith({
+    int? id,
+    String? routeId,
+    int? position,
+    double? latitude,
+    double? longitude,
+  }) => RouteShapePoint(
+    id: id ?? this.id,
+    routeId: routeId ?? this.routeId,
+    position: position ?? this.position,
+    latitude: latitude ?? this.latitude,
+    longitude: longitude ?? this.longitude,
+  );
+  RouteShapePoint copyWithCompanion(RouteShapePointsCompanion data) {
+    return RouteShapePoint(
+      id: data.id.present ? data.id.value : this.id,
+      routeId: data.routeId.present ? data.routeId.value : this.routeId,
+      position: data.position.present ? data.position.value : this.position,
+      latitude: data.latitude.present ? data.latitude.value : this.latitude,
+      longitude: data.longitude.present ? data.longitude.value : this.longitude,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RouteShapePoint(')
+          ..write('id: $id, ')
+          ..write('routeId: $routeId, ')
+          ..write('position: $position, ')
+          ..write('latitude: $latitude, ')
+          ..write('longitude: $longitude')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, routeId, position, latitude, longitude);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RouteShapePoint &&
+          other.id == this.id &&
+          other.routeId == this.routeId &&
+          other.position == this.position &&
+          other.latitude == this.latitude &&
+          other.longitude == this.longitude);
+}
+
+class RouteShapePointsCompanion extends UpdateCompanion<RouteShapePoint> {
+  final Value<int> id;
+  final Value<String> routeId;
+  final Value<int> position;
+  final Value<double> latitude;
+  final Value<double> longitude;
+  const RouteShapePointsCompanion({
+    this.id = const Value.absent(),
+    this.routeId = const Value.absent(),
+    this.position = const Value.absent(),
+    this.latitude = const Value.absent(),
+    this.longitude = const Value.absent(),
+  });
+  RouteShapePointsCompanion.insert({
+    this.id = const Value.absent(),
+    required String routeId,
+    required int position,
+    required double latitude,
+    required double longitude,
+  }) : routeId = Value(routeId),
+       position = Value(position),
+       latitude = Value(latitude),
+       longitude = Value(longitude);
+  static Insertable<RouteShapePoint> custom({
+    Expression<int>? id,
+    Expression<String>? routeId,
+    Expression<int>? position,
+    Expression<double>? latitude,
+    Expression<double>? longitude,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (routeId != null) 'route_id': routeId,
+      if (position != null) 'position': position,
+      if (latitude != null) 'latitude': latitude,
+      if (longitude != null) 'longitude': longitude,
+    });
+  }
+
+  RouteShapePointsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? routeId,
+    Value<int>? position,
+    Value<double>? latitude,
+    Value<double>? longitude,
+  }) {
+    return RouteShapePointsCompanion(
+      id: id ?? this.id,
+      routeId: routeId ?? this.routeId,
+      position: position ?? this.position,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (routeId.present) {
+      map['route_id'] = Variable<String>(routeId.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (latitude.present) {
+      map['latitude'] = Variable<double>(latitude.value);
+    }
+    if (longitude.present) {
+      map['longitude'] = Variable<double>(longitude.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RouteShapePointsCompanion(')
+          ..write('id: $id, ')
+          ..write('routeId: $routeId, ')
+          ..write('position: $position, ')
+          ..write('latitude: $latitude, ')
+          ..write('longitude: $longitude')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1277,6 +1636,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $BusRoutesTable busRoutes = $BusRoutesTable(this);
   late final $RouteStopsTable routeStops = $RouteStopsTable(this);
   late final $FaresTable fares = $FaresTable(this);
+  late final $RouteShapePointsTable routeShapePoints = $RouteShapePointsTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1286,6 +1648,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     busRoutes,
     routeStops,
     fares,
+    routeShapePoints,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -1302,6 +1665,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('fares', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'bus_routes',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('route_shape_points', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -1849,6 +2219,26 @@ final class $$BusRoutesTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$RouteShapePointsTable, List<RouteShapePoint>>
+  _routeShapePointsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.routeShapePoints,
+    aliasName: 'bus_routes__id__route_shape_points__route_id',
+  );
+
+  $$RouteShapePointsTableProcessedTableManager get routeShapePointsRefs {
+    final manager = $$RouteShapePointsTableTableManager(
+      $_db,
+      $_db.routeShapePoints,
+    ).filter((f) => f.routeId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _routeShapePointsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$BusRoutesTableFilterComposer
@@ -1916,6 +2306,31 @@ class $$BusRoutesTableFilterComposer
           }) => $$FaresTableFilterComposer(
             $db: $db,
             $table: $db.fares,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> routeShapePointsRefs(
+    Expression<bool> Function($$RouteShapePointsTableFilterComposer f) f,
+  ) {
+    final $$RouteShapePointsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.routeShapePoints,
+      getReferencedColumn: (t) => t.routeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RouteShapePointsTableFilterComposer(
+            $db: $db,
+            $table: $db.routeShapePoints,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2018,6 +2433,31 @@ class $$BusRoutesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> routeShapePointsRefs<T extends Object>(
+    Expression<T> Function($$RouteShapePointsTableAnnotationComposer a) f,
+  ) {
+    final $$RouteShapePointsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.routeShapePoints,
+      getReferencedColumn: (t) => t.routeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RouteShapePointsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.routeShapePoints,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$BusRoutesTableTableManager
@@ -2033,7 +2473,11 @@ class $$BusRoutesTableTableManager
           $$BusRoutesTableUpdateCompanionBuilder,
           (BusRoute, $$BusRoutesTableReferences),
           BusRoute,
-          PrefetchHooks Function({bool routeStopsRefs, bool faresRefs})
+          PrefetchHooks Function({
+            bool routeStopsRefs,
+            bool faresRefs,
+            bool routeShapePointsRefs,
+          })
         > {
   $$BusRoutesTableTableManager(_$AppDatabase db, $BusRoutesTable table)
     : super(
@@ -2078,56 +2522,86 @@ class $$BusRoutesTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({routeStopsRefs = false, faresRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (routeStopsRefs) db.routeStops,
-                if (faresRefs) db.fares,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (routeStopsRefs)
-                    await $_getPrefetchedDataByColumns<
-                      BusRoute,
-                      $BusRoutesTable,
-                      RouteStop,
-                      $RouteStopsTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$BusRoutesTableReferences
-                          ._routeStopsRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$BusRoutesTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).routeStopsRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'route_id',
-                      typedResults: items,
-                    ),
-                  if (faresRefs)
-                    await $_getPrefetchedDataByColumns<
-                      BusRoute,
-                      $BusRoutesTable,
-                      Fare,
-                      $FaresTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$BusRoutesTableReferences
-                          ._faresRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$BusRoutesTableReferences(db, table, p0).faresRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'route_id',
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({
+                routeStopsRefs = false,
+                faresRefs = false,
+                routeShapePointsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (routeStopsRefs) db.routeStops,
+                    if (faresRefs) db.fares,
+                    if (routeShapePointsRefs) db.routeShapePoints,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (routeStopsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          BusRoute,
+                          $BusRoutesTable,
+                          RouteStop,
+                          $RouteStopsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BusRoutesTableReferences
+                              ._routeStopsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BusRoutesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).routeStopsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'route_id',
+                          typedResults: items,
+                        ),
+                      if (faresRefs)
+                        await $_getPrefetchedDataByColumns<
+                          BusRoute,
+                          $BusRoutesTable,
+                          Fare,
+                          $FaresTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BusRoutesTableReferences
+                              ._faresRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BusRoutesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).faresRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'route_id',
+                          typedResults: items,
+                        ),
+                      if (routeShapePointsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          BusRoute,
+                          $BusRoutesTable,
+                          RouteShapePoint,
+                          $RouteShapePointsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BusRoutesTableReferences
+                              ._routeShapePointsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BusRoutesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).routeShapePointsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'route_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -2144,7 +2618,11 @@ typedef $$BusRoutesTableProcessedTableManager =
       $$BusRoutesTableUpdateCompanionBuilder,
       (BusRoute, $$BusRoutesTableReferences),
       BusRoute,
-      PrefetchHooks Function({bool routeStopsRefs, bool faresRefs})
+      PrefetchHooks Function({
+        bool routeStopsRefs,
+        bool faresRefs,
+        bool routeShapePointsRefs,
+      })
     >;
 typedef $$RouteStopsTableCreateCompanionBuilder = RouteStopsCompanion Function({
   required String routeId,
@@ -2986,6 +3464,322 @@ typedef $$FaresTableProcessedTableManager =
       Fare,
       PrefetchHooks Function({bool routeId, bool fromStopId, bool toStopId})
     >;
+typedef $$RouteShapePointsTableCreateCompanionBuilder =
+    RouteShapePointsCompanion Function({
+      Value<int> id,
+      required String routeId,
+      required int position,
+      required double latitude,
+      required double longitude,
+    });
+typedef $$RouteShapePointsTableUpdateCompanionBuilder =
+    RouteShapePointsCompanion Function({
+      Value<int> id,
+      Value<String> routeId,
+      Value<int> position,
+      Value<double> latitude,
+      Value<double> longitude,
+    });
+
+final class $$RouteShapePointsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $RouteShapePointsTable, RouteShapePoint> {
+  $$RouteShapePointsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $BusRoutesTable _routeIdTable(_$AppDatabase db) =>
+      db.busRoutes.createAlias('route_shape_points__route_id__bus_routes__id');
+
+  $$BusRoutesTableProcessedTableManager get routeId {
+    final $_column = $_itemColumn<String>('route_id')!;
+
+    final manager = $$BusRoutesTableTableManager(
+      $_db,
+      $_db.busRoutes,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_routeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$RouteShapePointsTableFilterComposer
+    extends Composer<_$AppDatabase, $RouteShapePointsTable> {
+  $$RouteShapePointsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get latitude => $composableBuilder(
+    column: $table.latitude,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get longitude => $composableBuilder(
+    column: $table.longitude,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$BusRoutesTableFilterComposer get routeId {
+    final $$BusRoutesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.routeId,
+      referencedTable: $db.busRoutes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BusRoutesTableFilterComposer(
+            $db: $db,
+            $table: $db.busRoutes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RouteShapePointsTableOrderingComposer
+    extends Composer<_$AppDatabase, $RouteShapePointsTable> {
+  $$RouteShapePointsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get latitude => $composableBuilder(
+    column: $table.latitude,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get longitude => $composableBuilder(
+    column: $table.longitude,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$BusRoutesTableOrderingComposer get routeId {
+    final $$BusRoutesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.routeId,
+      referencedTable: $db.busRoutes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BusRoutesTableOrderingComposer(
+            $db: $db,
+            $table: $db.busRoutes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RouteShapePointsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RouteShapePointsTable> {
+  $$RouteShapePointsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<double> get latitude =>
+      $composableBuilder(column: $table.latitude, builder: (column) => column);
+
+  GeneratedColumn<double> get longitude =>
+      $composableBuilder(column: $table.longitude, builder: (column) => column);
+
+  $$BusRoutesTableAnnotationComposer get routeId {
+    final $$BusRoutesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.routeId,
+      referencedTable: $db.busRoutes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BusRoutesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.busRoutes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RouteShapePointsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RouteShapePointsTable,
+          RouteShapePoint,
+          $$RouteShapePointsTableFilterComposer,
+          $$RouteShapePointsTableOrderingComposer,
+          $$RouteShapePointsTableAnnotationComposer,
+          $$RouteShapePointsTableCreateCompanionBuilder,
+          $$RouteShapePointsTableUpdateCompanionBuilder,
+          (RouteShapePoint, $$RouteShapePointsTableReferences),
+          RouteShapePoint,
+          PrefetchHooks Function({bool routeId})
+        > {
+  $$RouteShapePointsTableTableManager(
+    _$AppDatabase db,
+    $RouteShapePointsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RouteShapePointsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RouteShapePointsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RouteShapePointsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> routeId = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<double> latitude = const Value.absent(),
+                Value<double> longitude = const Value.absent(),
+              }) => RouteShapePointsCompanion(
+                id: id,
+                routeId: routeId,
+                position: position,
+                latitude: latitude,
+                longitude: longitude,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String routeId,
+                required int position,
+                required double latitude,
+                required double longitude,
+              }) => RouteShapePointsCompanion.insert(
+                id: id,
+                routeId: routeId,
+                position: position,
+                latitude: latitude,
+                longitude: longitude,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RouteShapePointsTable, RouteShapePoint>(table),
+                  $$RouteShapePointsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({routeId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (routeId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.routeId,
+                        referencedTable: $$RouteShapePointsTableReferences
+                            ._routeIdTable(db),
+                        referencedColumn: $$RouteShapePointsTableReferences
+                            ._routeIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$RouteShapePointsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RouteShapePointsTable,
+      RouteShapePoint,
+      $$RouteShapePointsTableFilterComposer,
+      $$RouteShapePointsTableOrderingComposer,
+      $$RouteShapePointsTableAnnotationComposer,
+      $$RouteShapePointsTableCreateCompanionBuilder,
+      $$RouteShapePointsTableUpdateCompanionBuilder,
+      (RouteShapePoint, $$RouteShapePointsTableReferences),
+      RouteShapePoint,
+      PrefetchHooks Function({bool routeId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2998,4 +3792,6 @@ class $AppDatabaseManager {
       $$RouteStopsTableTableManager(_db, _db.routeStops);
   $$FaresTableTableManager get fares =>
       $$FaresTableTableManager(_db, _db.fares);
+  $$RouteShapePointsTableTableManager get routeShapePoints =>
+      $$RouteShapePointsTableTableManager(_db, _db.routeShapePoints);
 }

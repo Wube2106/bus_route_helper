@@ -11,40 +11,67 @@ final firestoreProvider = Provider<FirebaseFirestore>(
   (ref) => FirebaseFirestore.instance,
 );
 
-final savedRoutesRepositoryProvider = Provider<SavedRoutesRepository>(
-  (ref) {
-    final user = ref.watch(authStateProvider);
+final savedRoutesRepositoryProvider = Provider<SavedRoutesRepository>((ref) {
+  final user = ref.watch(authStateProvider);
 
-    if (user == null) {
-      return InMemorySavedRoutesRepository();
-    }
+  if (user == null) {
+    return InMemorySavedRoutesRepository();
+  }
 
-    return FirestoreSavedRoutesRepository(
-      firestore: ref.watch(firestoreProvider),
-      uid: user.uid,
-    );
-  },
-);
+  return FirestoreSavedRoutesRepository(
+    firestore: ref.watch(firestoreProvider),
+    uid: user.uid,
+  );
+});
 
 class SavedRoutesNotifier extends AsyncNotifier<List<SavedRoute>> {
   @override
   Future<List<SavedRoute>> build() =>
       ref.watch(savedRoutesRepositoryProvider).all();
 
+  bool _sameJourney(SavedRoute a, SavedRoute b) =>
+      a.routeId == b.routeId &&
+      a.boardStopId == b.boardStopId &&
+      a.alightStopId == b.alightStopId;
+
   Future<void> add(SavedRoute route) async {
+    if (ref.read(authStateProvider) == null) {
+      throw StateError('Sign in to manage saved routes.');
+    }
     final repository = ref.read(savedRoutesRepositoryProvider);
+    await future;
     await repository.add(route);
-    state = AsyncData(await repository.all());
+    if (!ref.mounted ||
+        !identical(repository, ref.read(savedRoutesRepositoryProvider))) {
+      throw StateError('The signed-in account changed.');
+    }
+    final items = state.value ?? const <SavedRoute>[];
+    state = AsyncData([
+      for (final item in items)
+        if (!_sameJourney(item, route)) item,
+      route,
+    ]);
   }
 
   Future<void> remove(SavedRoute route) async {
+    if (ref.read(authStateProvider) == null) {
+      throw StateError('Sign in to manage saved routes.');
+    }
     final repository = ref.read(savedRoutesRepositoryProvider);
+    await future;
     await repository.remove(route);
-    state = AsyncData(await repository.all());
+    if (!ref.mounted ||
+        !identical(repository, ref.read(savedRoutesRepositoryProvider))) {
+      throw StateError('The signed-in account changed.');
+    }
+    state = AsyncData([
+      for (final item in state.value ?? const <SavedRoute>[])
+        if (!_sameJourney(item, route)) item,
+    ]);
   }
 }
 
 final savedRoutesProvider =
     AsyncNotifierProvider<SavedRoutesNotifier, List<SavedRoute>>(
-  SavedRoutesNotifier.new,
-);
+      SavedRoutesNotifier.new,
+    );

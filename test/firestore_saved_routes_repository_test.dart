@@ -26,6 +26,33 @@ void main() {
   });
 
   group('FirestoreSavedRoutesRepository', () {
+    test(
+      'GTFS stop IDs remain in the user collection and can be removed',
+      () async {
+        final gtfsRoute = SavedRoute(
+          routeId: 'minibus_gtfs_15912956',
+          boardStopId: 'node/10932115667',
+          alightStopId: 'node/10929412719',
+          createdAt: DateTime.utc(2026, 12, 30),
+        );
+        await repository.add(gtfsRoute);
+        await repository.add(gtfsRoute);
+        final collection = await firestore
+            .collection('users')
+            .doc(userId)
+            .collection('saved_routes')
+            .get();
+        expect(collection.docs, hasLength(1));
+        expect(collection.docs.single.id, isNot(contains('/')));
+        expect(
+          (await repository.all()).single.boardStopId,
+          gtfsRoute.boardStopId,
+        );
+        await repository.remove(gtfsRoute);
+        expect(await repository.all(), isEmpty);
+      },
+    );
+
     test('returns an empty list when user has no saved routes', () async {
       expect(await repository.all(), isEmpty);
     });

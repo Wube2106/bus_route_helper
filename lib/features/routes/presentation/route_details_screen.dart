@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,41 +9,83 @@ import '../../saved/domain/saved_route.dart';
 import '../../saved/presentation/saved_providers.dart';
 import '../../search/presentation/search_providers.dart';
 import '../domain/models.dart';
+import 'fare_presentation.dart';
 
-class RouteDetailsScreen extends ConsumerWidget {
+class RouteDetailsScreen extends ConsumerStatefulWidget {
   const RouteDetailsScreen({super.key, required this.routeId});
 
   final String routeId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<RouteDetailsScreen> createState() => _RouteDetailsScreenState();
+}
+
+class _RouteDetailsScreenState extends ConsumerState<RouteDetailsScreen> {
+  bool _saving = false;
+  String get routeId => widget.routeId;
+
+  @override
+  Widget build(BuildContext context) {
     final routeAsync = ref.watch(routeByIdProvider(routeId));
     final stops = ref.watch(stopsOfRouteProvider(routeId));
     final fare = ref.watch(routeFareProvider(routeId));
-    final query = ref.watch(journeyQueryProvider);
+    final resolved = ref.watch(resolvedRouteJourneyProvider(routeId)).value;
 
     Future<void> save(List<Stop> stopList) async {
-      if (stopList.isEmpty) return;
+      if (_saving || stopList.isEmpty) return;
+      setState(() => _saving = true);
+      try {
+        if (ref.read(authStateProvider) == null) {
+          final signedIn = await context.push<bool>(
+            '/saved/sign-in?returnToSave=true',
+          );
+          if (!context.mounted || signedIn != true) return;
+          if (ref.read(authStateProvider) == null) return;
+        }
 
-      if (ref.read(authStateProvider) == null) {
-        context.go('/saved/sign-in');
-        return;
-      }
-
-      await ref
-          .read(savedRoutesProvider.notifier)
-          .add(
-            SavedRoute(
-              routeId: routeId,
-              boardStopId: query.fromId ?? stopList.first.id,
-              alightStopId: query.toId ?? stopList.last.id,
-              createdAt: DateTime.now(),
+        final journey = await ref.read(
+          resolvedRouteJourneyProvider(routeId).future,
+        );
+        if (!context.mounted) return;
+        final query = ref.read(journeyQueryProvider);
+        if (journey == null && query.fromId != null && query.toId != null) {
+          throw StateError('The selected journey is not on this route.');
+        }
+        await ref
+            .read(savedRoutesProvider.notifier)
+            .add(
+              SavedRoute(
+                routeId: routeId,
+                boardStopId: journey?.fromId ?? stopList.first.id,
+                alightStopId: journey?.toId ?? stopList.last.id,
+                createdAt: DateTime.now(),
+              ),
+            )
+            .timeout(const Duration(seconds: 15));
+        if (context.mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(const SnackBar(content: Text('Route saved.')));
+        }
+      } on TimeoutException {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Save not confirmed. Check your connection and Saved Routes before retrying.',
+              ),
             ),
           );
-
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Route saved.')));
+        }
+      } catch (_) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Could not save this route. Please try again.'),
+            ),
+          );
+        }
+      } finally {
+        if (context.mounted) setState(() => _saving = false);
       }
     }
 
@@ -96,8 +140,8 @@ class RouteDetailsScreen extends ConsumerWidget {
                                   const Text('Fare unavailable.'),
                               data: (value) => Text(
                                 value == null
-                                    ? 'Fare not available for this journey'
-                                    : 'ETB ${value.amountEtb}',
+                                    ? 'No recorded fare for this journey'
+                                    : formatRecordedFare(value),
                               ),
                             ),
                             subtitle: Text(type),
@@ -111,14 +155,15 @@ class RouteDetailsScreen extends ConsumerWidget {
                         for (final stop in stopList)
                           ListTile(
                             leading: Icon(
-                              stop.id == query.fromId || stop.id == query.toId
+                              stop.id == resolved?.fromId ||
+                                      stop.id == resolved?.toId
                                   ? Icons.circle
                                   : Icons.circle_outlined,
                             ),
                             title: Text(stop.name),
-                            subtitle: stop.id == query.fromId
+                            subtitle: stop.id == resolved?.fromId
                                 ? const Text('Board here')
-                                : stop.id == query.toId
+                                : stop.id == resolved?.toId
                                 ? const Text('Get off here')
                                 : null,
                           ),
@@ -132,8 +177,16 @@ class RouteDetailsScreen extends ConsumerWidget {
                         SizedBox(
                           width: double.infinity,
                           child: OutlinedButton(
-                            onPressed: () => save(stopList),
-                            child: const Text('Save route'),
+                            onPressed: _saving ? null : () => save(stopList),
+                            child: _saving
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Text('Save route'),
                           ),
                         ),
                         const SizedBox(height: 8),

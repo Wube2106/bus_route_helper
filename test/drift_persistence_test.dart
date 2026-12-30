@@ -1,4 +1,4 @@
-﻿import 'dart:io';
+import 'dart:io';
 
 import 'package:bus_route_helper/features/routes/data/database/app_database.dart';
 import 'package:bus_route_helper/features/routes/data/drift_route_repository.dart';
@@ -31,7 +31,9 @@ void main() {
   });
 
   test('keeps route data after closing and reopening SQLite', () async {
-    await database.into(database.stops).insert(
+    await database
+        .into(database.stops)
+        .insert(
           StopsCompanion.insert(
             id: 'mexico',
             name: 'Mexico Station',

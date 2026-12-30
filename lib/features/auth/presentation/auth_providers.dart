@@ -19,10 +19,7 @@ class AuthNotifier extends Notifier<AppUser?> {
   AppUser? _mapUser(User? user) {
     if (user == null) return null;
 
-    return AppUser(
-      uid: user.uid,
-      email: user.email ?? '',
-    );
+    return AppUser(uid: user.uid, email: user.email ?? '');
   }
 
   @override

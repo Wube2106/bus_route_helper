@@ -69,6 +69,28 @@ void main() {
       setup.client.close();
     });
 
+    test('popularStops rejects an invalid popularity value', () async {
+      final setup = createRepository((request) async {
+        return itemsResponse([
+          stop(),
+          {...stop(id: 'bole'), 'isPopular': 'yes'},
+        ]);
+      });
+
+      await expectLater(
+        setup.repository.popularStops(),
+        throwsA(
+          isA<RouteApiException>().having(
+            (error) => error.code,
+            'code',
+            'invalid_response',
+          ),
+        ),
+      );
+
+      setup.client.close();
+    });
+
     test('searchStops trims the query and maps results', () async {
       final setup = createRepository((request) async {
         expect(request.url.queryParameters['query'], 'Mexico');
@@ -114,7 +136,7 @@ void main() {
       setup.client.close();
     });
 
-    test('findRoutes matches routes in either direction', () async {
+    test('findRoutes matches only routes in the requested direction', () async {
       final setup = createRepository((request) async {
         return itemsResponse([
           route(id: 'r1', stopIds: ['mexico', 'bole', 'megenagna']),
@@ -136,14 +158,14 @@ void main() {
         alightStopId: 'mexico',
       );
 
-      expect(forward.map((item) => item.id).toSet(), {'r1', 'r2'});
-      expect(reverse.map((item) => item.id).toSet(), {'r1', 'r2'});
+      expect(forward.map((item) => item.id).toSet(), {'r1'});
+      expect(reverse.map((item) => item.id).toSet(), {'r2'});
       expect(sameStop, isEmpty);
 
       setup.client.close();
     });
 
-    test('stopsForJourney returns reverse boarding order', () async {
+    test('stopsForJourney rejects reverse boarding order', () async {
       final setup = createRepository((request) async {
         return http.Response(
           jsonEncode({
@@ -165,11 +187,7 @@ void main() {
         alightStopId: 'mexico',
       );
 
-      expect(result.map((item) => item.id).toList(), [
-        'bole',
-        'megenagna',
-        'mexico',
-      ]);
+      expect(result, isEmpty);
 
       setup.client.close();
     });
@@ -324,6 +342,36 @@ void main() {
       expect(result, isNotNull);
       expect(result!.amountEtb, 25);
       expect(result.routeId, 'r1');
+
+      setup.client.close();
+    });
+
+    test('fareFor rejects a non-map fare entry', () async {
+      final setup = createRepository((request) async {
+        return http.Response(
+          jsonEncode({
+            'id': 'r1',
+            'stops': [],
+            'fares': ['invalid'],
+          }),
+          200,
+        );
+      });
+
+      await expectLater(
+        setup.repository.fareFor(
+          routeId: 'r1',
+          fromStopId: 'mexico',
+          toStopId: 'megenagna',
+        ),
+        throwsA(
+          isA<RouteApiException>().having(
+            (error) => error.code,
+            'code',
+            'invalid_response',
+          ),
+        ),
+      );
 
       setup.client.close();
     });

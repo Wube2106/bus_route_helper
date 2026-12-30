@@ -1,0 +1,114 @@
+[
+  {
+    "routeId": "anbessa_gtfs_10466290",
+    "fromStopId": "node/7080440208",
+    "toStopId": "node/7080440203",
+    "amountEtb": 20,
+    "checkedOn": "2026-12-30"
+  },
+  {
+    "routeId": "minibus_gtfs_10466290",
+    "fromStopId": "node/7080440208",
+    "toStopId": "node/7080440203",
+    "amountEtb": 40,
+    "checkedOn": "2026-12-30"
+  },
+  {
+    "routeId": "anbessa_gtfs_15912956",
+    "fromStopId": "node/10932115667",
+    "toStopId": "node/10929412719",
+    "amountEtb": 15,
+    "checkedOn": "2026-12-30"
+  },
+  {
+    "routeId": "minibus_gtfs_15912956",
+    "fromStopId": "node/10932115667",
+    "toStopId": "node/10929412719",
+    "amountEtb": 30,
+    "checkedOn": "2026-12-30"
+  },
+  {
+    "routeId": "anbessa_gtfs_10534848",
+    "fromStopId": "node/7055598739",
+    "toStopId": "node/7105584907",
+    "amountEtb": 20,
+    "checkedOn": "2026-12-30"
+  },
+  {
+    "routeId": "minibus_gtfs_10534848",
+    "fromStopId": "node/7055598739",
+    "toStopId": "node/7105584907",
+    "amountEtb": 40,
+    "checkedOn": "2026-12-30"
+  },
+  {
+    "routeId": "anbessa_gtfs_16815552",
+    "fromStopId": "node/11412861796",
+    "toStopId": "node/11412861795",
+    "amountEtb": 15,
+    "checkedOn": "2026-12-30"
+  },
+  {
+    "routeId": "minibus_gtfs_16815552",
+    "fromStopId": "node/11412861796",
+    "toStopId": "node/11412861795",
+    "amountEtb": 30,
+    "checkedOn": "2026-12-30"
+  },
+  {
+    "routeId": "anbessa_gtfs_15910286",
+    "fromStopId": "node/10926094675",
+    "toStopId": "node/10886427075",
+    "amountEtb": 20,
+    "checkedOn": "2026-12-30"
+  },
+  {
+    "routeId": "minibus_gtfs_15910286",
+    "fromStopId": "node/10926094675",
+    "toStopId": "node/10886427075",
+    "amountEtb": 40,
+    "checkedOn": "2026-12-30"
+  },
+  {
+    "routeId": "anbessa_gtfs_15877451",
+    "fromStopId": "node/10902267327",
+    "toStopId": "node/10911725505",
+    "amountEtb": 25,
+    "checkedOn": "2026-12-30"
+  },
+  {
+    "routeId": "minibus_gtfs_15877451",
+    "fromStopId": "node/10902267327",
+    "toStopId": "node/10911725505",
+    "amountEtb": 50,
+    "checkedOn": "2026-12-30"
+  },
+  {
+    "routeId": "anbessa_gtfs_16088619",
+    "fromStopId": "node/7062689851",
+    "toStopId": "node/7022397409",
+    "amountEtb": 15,
+    "checkedOn": "2026-12-30"
+  },
+  {
+    "routeId": "minibus_gtfs_16088619",
+    "fromStopId": "node/7062689851",
+    "toStopId": "node/7022397409",
+    "amountEtb": 30,
+    "checkedOn": "2026-12-30"
+  },
+  {
+    "routeId": "anbessa_gtfs_15902171",
+    "fromStopId": "node/10766121866",
+    "toStopId": "node/10925096459",
+    "amountEtb": 15,
+    "checkedOn": "2026-12-30"
+  },
+  {
+    "routeId": "minibus_gtfs_15902171",
+    "fromStopId": "node/10766121866",
+    "toStopId": "node/10925096459",
+    "amountEtb": 20,
+    "checkedOn": "2026-12-30"
+  }
+]

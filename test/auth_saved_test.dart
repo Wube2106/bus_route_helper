@@ -6,11 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   SavedRoute sample() => SavedRoute(
-        routeId: 'r1',
-        boardStopId: 'mexico',
-        alightStopId: 'megenagna',
-        createdAt: DateTime(2026, 11, 26),
-      );
+    routeId: 'r1',
+    boardStopId: 'mexico',
+    alightStopId: 'megenagna',
+    createdAt: DateTime(2026, 11, 26),
+  );
 
   test('sign in rejects an invalid email', () {
     expect(

@@ -1,9 +1,8 @@
-﻿/// Central configuration for the FastAPI backend.
+import 'app_environment.dart';
+
+/// The selected environment supplies the backend address.
 class ApiConfig {
   ApiConfig._();
 
-  static const String baseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: 'http://127.0.0.1:8000',
-  );
+  static String get baseUrl => AppEnvironment.current.apiBaseUrl;
 }

@@ -217,7 +217,7 @@ return $default(_that.id,_that.name,_that.latitude,_that.longitude,_that.isPopul
 
 class _Stop implements Stop {
   const _Stop({required this.id, required this.name, required this.latitude, required this.longitude, this.isPopular = false});
-  
+
 
 @override final  String id;
 @override final  String name;
@@ -491,7 +491,7 @@ return $default(_that.id,_that.name,_that.type);case _:
 
 class _BusRoute implements BusRoute {
   const _BusRoute({required this.id, required this.name, required this.type});
-  
+
 
 @override final  String id;
 @override final  String name;
@@ -761,7 +761,7 @@ return $default(_that.routeId,_that.stopId,_that.position);case _:
 
 class _RouteStop implements RouteStop {
   const _RouteStop({required this.routeId, required this.stopId, required this.position});
-  
+
 
 @override final  String routeId;
 @override final  String stopId;
@@ -1033,7 +1033,7 @@ return $default(_that.routeId,_that.fromStopId,_that.toStopId,_that.amountEtb,_t
 
 class _Fare implements Fare {
   const _Fare({required this.routeId, required this.fromStopId, required this.toStopId, required this.amountEtb, required this.checkedOn});
-  
+
 
 @override final  String routeId;
 @override final  String fromStopId;
@@ -1098,6 +1098,279 @@ as String,toStopId: null == toStopId ? _self.toStopId : toStopId // ignore: cast
 as String,amountEtb: null == amountEtb ? _self.amountEtb : amountEtb // ignore: cast_nullable_to_non_nullable
 as double,checkedOn: null == checkedOn ? _self.checkedOn : checkedOn // ignore: cast_nullable_to_non_nullable
 as DateTime,
+  ));
+}
+
+
+}
+
+/// @nodoc
+mixin _$RouteShapePoint {
+
+ String get routeId; int get position; double get latitude; double get longitude;
+/// Create a copy of RouteShapePoint
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RouteShapePointCopyWith<RouteShapePoint> get copyWith => _$RouteShapePointCopyWithImpl<RouteShapePoint>(this as RouteShapePoint, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as RouteShapePoint;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RouteShapePoint&&(identical(other.routeId, _this.routeId) || other.routeId == _this.routeId)&&(identical(other.position, _this.position) || other.position == _this.position)&&(identical(other.latitude, _this.latitude) || other.latitude == _this.latitude)&&(identical(other.longitude, _this.longitude) || other.longitude == _this.longitude));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as RouteShapePoint;
+  return Object.hash(runtimeType,_this.routeId,_this.position,_this.latitude,_this.longitude);
+}
+
+@override
+String toString() {
+  final _this = this as RouteShapePoint;
+  return 'RouteShapePoint(routeId: ${_this.routeId}, position: ${_this.position}, latitude: ${_this.latitude}, longitude: ${_this.longitude})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RouteShapePointCopyWith<$Res>  {
+  factory $RouteShapePointCopyWith(RouteShapePoint value, $Res Function(RouteShapePoint) _then) = _$RouteShapePointCopyWithImpl;
+@useResult
+$Res call({
+ String routeId, int position, double latitude, double longitude
+});
+
+
+
+
+}
+/// @nodoc
+class _$RouteShapePointCopyWithImpl<$Res>
+    implements $RouteShapePointCopyWith<$Res> {
+  _$RouteShapePointCopyWithImpl(this._self, this._then);
+
+  final RouteShapePoint _self;
+  final $Res Function(RouteShapePoint) _then;
+
+/// Create a copy of RouteShapePoint
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? routeId = null,Object? position = null,Object? latitude = null,Object? longitude = null,}) {
+  return _then(RouteShapePoint(
+routeId: null == routeId ? _self.routeId : routeId // ignore: cast_nullable_to_non_nullable
+as String,position: null == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
+as int,latitude: null == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
+as double,longitude: null == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
+as double,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [RouteShapePoint].
+extension RouteShapePointPatterns on RouteShapePoint {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _RouteShapePoint value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _RouteShapePoint() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _RouteShapePoint value)  $default,){
+final _that = this;
+switch (_that) {
+case _RouteShapePoint():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _RouteShapePoint value)?  $default,){
+final _that = this;
+switch (_that) {
+case _RouteShapePoint() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String routeId,  int position,  double latitude,  double longitude)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _RouteShapePoint() when $default != null:
+return $default(_that.routeId,_that.position,_that.latitude,_that.longitude);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String routeId,  int position,  double latitude,  double longitude)  $default,) {final _that = this;
+switch (_that) {
+case _RouteShapePoint():
+return $default(_that.routeId,_that.position,_that.latitude,_that.longitude);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String routeId,  int position,  double latitude,  double longitude)?  $default,) {final _that = this;
+switch (_that) {
+case _RouteShapePoint() when $default != null:
+return $default(_that.routeId,_that.position,_that.latitude,_that.longitude);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _RouteShapePoint implements RouteShapePoint {
+  const _RouteShapePoint({required this.routeId, required this.position, required this.latitude, required this.longitude});
+
+
+@override final  String routeId;
+@override final  int position;
+@override final  double latitude;
+@override final  double longitude;
+
+/// Create a copy of RouteShapePoint
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$RouteShapePointCopyWith<_RouteShapePoint> get copyWith => __$RouteShapePointCopyWithImpl<_RouteShapePoint>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RouteShapePoint&&(identical(other.routeId, routeId) || other.routeId == routeId)&&(identical(other.position, position) || other.position == position)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,routeId,position,latitude,longitude);
+}
+
+@override
+String toString() {
+    return 'RouteShapePoint(routeId: $routeId, position: $position, latitude: $latitude, longitude: $longitude)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$RouteShapePointCopyWith<$Res> implements $RouteShapePointCopyWith<$Res> {
+  factory _$RouteShapePointCopyWith(_RouteShapePoint value, $Res Function(_RouteShapePoint) _then) = __$RouteShapePointCopyWithImpl;
+@override @useResult
+$Res call({
+ String routeId, int position, double latitude, double longitude
+});
+
+
+
+
+}
+/// @nodoc
+class __$RouteShapePointCopyWithImpl<$Res>
+    implements _$RouteShapePointCopyWith<$Res> {
+  __$RouteShapePointCopyWithImpl(this._self, this._then);
+
+  final _RouteShapePoint _self;
+  final $Res Function(_RouteShapePoint) _then;
+
+/// Create a copy of RouteShapePoint
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? routeId = null,Object? position = null,Object? latitude = null,Object? longitude = null,}) {
+  return _then(_RouteShapePoint(
+routeId: null == routeId ? _self.routeId : routeId // ignore: cast_nullable_to_non_nullable
+as String,position: null == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
+as int,latitude: null == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
+as double,longitude: null == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
+as double,
   ));
 }
 

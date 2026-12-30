@@ -4,6 +4,43 @@ Bus Route Helper is a Flutter application that helps users find and compare Mini
 
 The application provides route search, route comparison, saved routes, user authentication, and route suggestions.
 
+The [final presentation deck](presentation/Bus_Route_Helper_Final_Presentation.pptx)
+is an editable eight-slide PowerPoint. It contains labelled screenshot
+placeholders pending genuine runtime captures.
+
+The selected GTFS routes and stops are bundled in
+`assets/data/addismap_selected_routes.json`. The 16 user-confirmed fares are
+stored in `assets/data/confirmed_route_fares.json` and shared by Drift and
+FastAPI. Each fare applies only to its recorded route and ordered stop pair.
+Other journeys show an unavailable fare.
+
+The route map uses supplied shape points and clips selected journeys when their
+stops can be located on the shape. It keeps all route stop markers visible.
+C17 starts about 365 m from its first shape vertex. Tx Gl 009 starts at
+Kazanchis, about 2.233 km from the supplied shape start near 4 Kilo. These
+routes show an incomplete-geometry notice. No missing road segments are drawn.
+Shape array order follows travel direction for these corridors even though
+their source sequence values descend. The map includes an available location
+in its initial bounds.
+
+Route suggestions use recorded fares. Optional hosted OpenAI suggestions run
+through FastAPI after explicit consent. Local suggestions remain available
+when consent is declined or the provider is unavailable. See [AI_FEATURE.md](AI_FEATURE.md)
+for secure configuration and testing.
+
+## Phase 3 status
+
+The selected GTFS routes, passenger station grouping, confirmed fares, map geometry and saved journeys are implemented. The preceding full Flutter run passed 191 tests, analysis and the release web build. The user verified live Firebase saving, persistence, removal and account isolation. Physical Android GPS acceptance remains pending. See `MILESTONE.md` and `RELEASE.md` for the acceptance record.
+
+The latest current-tree verification passed 217 Flutter tests with 60.28% line
+coverage, `flutter analyze --fatal-infos`, 37 backend tests, and three
+Firestore rules tests using JDK 25. Both development and production debug APK
+flavors built. The supplied production HTTPS endpoint is stale (12 routes and
+18 stops; the app expects 16 and 52), and its OpenAPI omits the Flutter
+hosted-AI path. A signed release, physical-device checks, genuine user
+sessions, saved screenshots, and final-tag CI remain pending; see
+[FINAL_SUBMISSION_CHECKLIST.md](FINAL_SUBMISSION_CHECKLIST.md).
+
 ## Technology Stack
 
 - **Flutter and Dart** — cross-platform application development.
@@ -19,7 +56,7 @@ The application provides route search, route comparison, saved routes, user auth
 
 - Flutter 3.47.7
 - Dart 3.13.5
-- Python 3.10 or later
+- Python 3.12
 - Google Chrome for web development and testing
 - Android device or emulator (optional)
 - Firebase project configuration
@@ -31,115 +68,67 @@ git clone https://github.com/Wube2106/bus_route_helper.git
 cd bus_route_helper
 ```
 
-## 2. Set Up the Flutter Application
+## 2. Development and production
 
-Check the Flutter installation and install dependencies:
+Install Flutter 3.47.7, Python 3.12, Node.js 22 and JDK 25. Run `flutter pub get`. The development flavor uses Firebase emulators and the local FastAPI server. Start both services using [ENVIRONMENTS.md](ENVIRONMENTS.md) and [DEPLOYMENT.md](DEPLOYMENT.md).
 
-```bash
-flutter --version
-flutter doctor
-flutter pub get
-```
+    flutter run --flavor development -d <android-device-id>
+    flutter run -d chrome --dart-define=APP_ENV=development
+    flutter build apk --flavor development --release
 
-### Run on Chrome
+Production uses the existing Firebase project. The supplied backend URL is `https://bus-route-helper.onrender.com`, but the live deployment currently returns 12 routes and 18 stops (the app dataset has 16 routes and 52 stops) and lacks the hosted-AI path used by Flutter. Do not treat it as release-ready until the Render owner deploys the current backend and verifies parity. Android signing is also not configured in the local `android/key.properties` yet.
 
-```bash
-flutter run -d chrome --web-port 5000 --dart-define=API_BASE_URL=http://127.0.0.1:8000
-```
+    flutter run --flavor production -d <android-device-id> --dart-define=API_BASE_URL=https://bus-route-helper.onrender.com
+    flutter build appbundle --flavor production --release --dart-define=API_BASE_URL=https://bus-route-helper.onrender.com
 
-### Run on Android
+For web production use `--dart-define=APP_ENV=production` with the same API_BASE_URL. See [ENVIRONMENTS.md](ENVIRONMENTS.md) for emulator ports and USB device setup.
 
-For a physical Android device, start the backend with:
+## 3. Backend and Firebase
 
-```powershell
-python -m uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000
-```
-
-Then run the Flutter app with your computer LAN IP replacing YOUR_COMPUTER_LAN_IP:
-
-```bash
-flutter run --dart-define=API_BASE_URL=http://YOUR_COMPUTER_LAN_IP:8000
-```
-
-Keep the phone and computer on the same network and allow the connection through the computer firewall.
-
-### Local Database
-
-The application uses Drift with SQLite for local persistence. During application startup, the database is initialized and seeded with the project's sample route data when the database is empty.
-
-For web execution, the required SQLite WebAssembly and Drift worker assets are located in the `web/` directory.
-
-## 3. Firebase Configuration
-
-The repository includes Firebase configuration files:
-
-- `lib/firebase_options.dart`
-- `android/app/google-services.json`
-- `firebase.json`
-- `firestore.rules`
-
-The configured Firebase project is `bus-route-helper`.
-
-Before using authentication and saved routes:
-
-1. Enable Email/Password authentication in Firebase Authentication.
-2. Create a Cloud Firestore database.
-3. Review and deploy the security rules in `firestore.rules`.
-4. Verify that the Firebase configuration matches the project environment.
-
-Do not commit private server credentials or service-account keys.
-
-## 4. Run the FastAPI REST Backend
-
-The FastAPI backend is a separate service consumed by the Flutter application through an HTTP data source and repository abstraction. The route repository tries REST first and falls back to local Drift data when a connection failure prevents the REST service from being reached.
-
-From the repository root, create a Python virtual environment:
+From a clean clone, install Python 3.12 and Node.js 22 or later, then run the
+commands below from the repository root. Firebase CLI 16.0.1 is used for the
+local Auth and Firestore emulators. The development Firebase demo project
+does not write to the production project.
 
 ```powershell
 python -m venv backend/.venv
+.\backend\.venv\Scripts\python.exe -m pip install -r backend/requirements-lock.txt
+npm install --global firebase-tools@16.0.1
+firebase emulators:start --project demo-bus-route-helper --only auth,firestore
 ```
 
-Activate it on Windows PowerShell:
+In a second terminal, start FastAPI:
 
 ```powershell
-.\backend\.venv\Scripts\Activate.ps1
+.\backend\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 18000
 ```
 
-On macOS or Linux:
+The API docs are available at `http://127.0.0.1:18000/docs`. See
+[ENVIRONMENTS.md](ENVIRONMENTS.md) for emulator ports and USB setup, and
+[DEPLOYMENT.md](DEPLOYMENT.md) for backend packaging, CORS and production
+configuration. `backend/.env` is optional, ignored by Git, and not required
+for local route search. Never copy real provider credentials into the clone.
 
-```bash
-source backend/.venv/bin/activate
+## 4. Architecture
+
+The feature-first Flutter application uses Riverpod, GoRouter and Drift. Firebase handles authentication and saved journeys. FastAPI serves the selected GTFS data and optional consent-based hosted suggestions.
+
+```mermaid
+flowchart LR
+  UI[Flutter screens] --> P[Riverpod providers]
+  P --> D[Drift and SharedPreferences]
+  P --> F[Firebase Auth and Firestore]
+  P --> A[FastAPI]
+  A --> G[GTFS and confirmed fares]
+  A --> L[Hosted LLM with consent]
 ```
 
-Install the backend dependencies:
-
-```bash
-pip install -r backend/requirements.txt
-```
-
-Start the API from the repository root:
-
-```bash
-python -m uvicorn app.main:app --app-dir backend --reload
-```
-
-The backend is available at:
-
-- **API base URL:** `http://127.0.0.1:8000`
-- **Interactive API documentation:** `http://127.0.0.1:8000/docs`
-
-### REST API Endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/routes` | List available routes |
-| GET | `/routes/{route_id}` | Retrieve route details, stops, and fares |
-| GET | `/stops?query=` | Search for stops |
-| POST | `/suggestion` | Request a route suggestion |
-
-**Integration status:** REST integration is implemented in the Flutter application using the HTTP client, REST data source, repository, and local Drift fallback.
-
-**Suggestion behavior:** The `/suggestion` endpoint uses a deterministic, preference-based algorithm; it is not a generative AI service.
+Features include journey search, route comparison, maps, saved routes and
+optional hosted suggestions. Genuine runtime screenshots have not yet been
+captured. Capture Home, results, details, comparison, map, saved routes and
+AI-consent screens from a running app before submission; the proposed UI
+sketches in `PROPOSAL.md` are not runtime evidence. See `PRESENTATION.md` for
+the demonstration sequence.
 
 ## 5. Run Flutter Tests and Analysis
 
@@ -161,6 +150,10 @@ Run static analysis:
 flutter analyze --fatal-infos
 ```
 
+The Phase 6 acceptance run passed 216 Flutter tests and reported 60.28% line
+coverage. That result is recorded in [QA_PHASE6.md](QA_PHASE6.md); rerun the
+commands on the checkout being submitted to refresh evidence after changes.
+
 The coverage report is generated at:
 
 ```text
@@ -174,6 +167,18 @@ With the backend virtual environment activated, run:
 ```bash
 python -m pytest backend/tests -v
 ```
+
+On Windows with the virtual environment above:
+
+```powershell
+.\backend\.venv\Scripts\python.exe -m pytest backend/tests -q
+firebase emulators:exec --project demo-bus-route-helper --only auth,firestore "python firebase_tests/rules_test.py"
+```
+
+Browser integration uses the command in `.github/workflows/ci.yml` and
+requires Firebase emulators and Chrome. The Android integration job also
+requires an Android emulator with hardware acceleration. Final-tag CI cannot
+be verified until the team creates and pushes that tag.
 
 ## 7. Project Structure
 
@@ -208,4 +213,7 @@ The repository includes the following supporting documentation:
 - `ACCESSIBILITY.md` — accessibility checklist and review.
 - `PRIVACY.md` — privacy and data-handling documentation.
 - `RELEASE.md` — release-readiness checklist.
+- `QA_PHASE6.md` — Phase 6 test evidence and limits.
+- `PRESENTATION.md` — lecturer presentation outline and demonstration run sheet.
+- `FINAL_SUBMISSION_CHECKLIST.md` — final rubric evidence and external actions.
 - `backend/API_CONTRACT.md` — REST API contract.

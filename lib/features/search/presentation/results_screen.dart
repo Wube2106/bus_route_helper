@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../compare/presentation/compare_providers.dart';
 import '../../routes/domain/models.dart';
+import '../../routes/presentation/fare_presentation.dart';
 import '../../routes/presentation/providers.dart';
 import 'search_providers.dart';
 
@@ -22,7 +23,8 @@ class ResultsScreen extends ConsumerWidget {
     final to = query.toId == null
         ? null
         : ref.watch(stopByIdProvider(query.toId!));
-    final title = '${from?.value?.name ?? '?'} \u2192 ${to?.value?.name ?? '?'}';
+    final title =
+        '${from?.value?.name ?? '?'} \u2192 ${to?.value?.name ?? '?'}';
 
     return Scaffold(
       appBar: AppBar(title: Text(title)),
@@ -31,6 +33,12 @@ class ResultsScreen extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.all(16),
             child: SegmentedButton<TransportType?>(
+              showSelectedIcon: MediaQuery.sizeOf(context).width >= 480,
+              style: const ButtonStyle(
+                padding: WidgetStatePropertyAll(
+                  EdgeInsets.symmetric(horizontal: 4),
+                ),
+              ),
               segments: const [
                 ButtonSegment(value: null, label: Text('All')),
                 ButtonSegment(
@@ -100,7 +108,7 @@ class _RouteCard extends ConsumerWidget {
       loading: () => 'Loading fare...',
       error: (error, stack) => 'Fare unavailable',
       data: (value) =>
-          value == null ? 'Fare unknown' : 'ETB ${value.amountEtb}',
+          value == null ? 'No recorded fare' : formatRecordedFare(value),
     );
 
     return Card(

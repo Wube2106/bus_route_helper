@@ -159,7 +159,7 @@ void main() {
       expect(missing, isNull);
     });
 
-    test('finds routes in either direction', () async {
+    test('matches only routes with boarding before destination', () async {
       final forward = await repository.findRoutes(
         boardStopId: 'mexico',
         alightStopId: 'bole',
@@ -169,38 +169,66 @@ void main() {
         alightStopId: 'mexico',
       );
 
-      expect(forward.map((route) => route.id).toSet(), {
-        'route_forward',
-        'route_reverse',
+      expect(forward.map((route) => route.id).toSet(), {'route_forward'});
+      expect(reverse.map((route) => route.id).toSet(), {'route_reverse'});
+    });
+
+    test('returns every valid route in the requested direction', () async {
+      await database
+          .into(database.busRoutes)
+          .insert(
+            BusRoutesCompanion.insert(
+              id: 'another_forward',
+              name: 'Mexico - Bole',
+              type: 'anbessa',
+            ),
+          );
+      await database.batch((batch) {
+        batch.insertAll(database.routeStops, [
+          RouteStopsCompanion.insert(
+            routeId: 'another_forward',
+            stopId: 'mexico',
+            position: 10,
+          ),
+          RouteStopsCompanion.insert(
+            routeId: 'another_forward',
+            stopId: 'bole',
+            position: 30,
+          ),
+        ]);
       });
-      expect(reverse.map((route) => route.id).toSet(), {
+      final routes = await repository.findRoutes(
+        boardStopId: 'mexico',
+        alightStopId: 'bole',
+      );
+      expect(routes.map((route) => route.id).toSet(), {
         'route_forward',
-        'route_reverse',
+        'another_forward',
       });
     });
 
-    test('returns journey stops in reverse boarding order', () async {
+    test('rejects a reverse journey on a forward route', () async {
       final result = await repository.stopsForJourney(
         routeId: 'route_forward',
         boardStopId: 'bole',
         alightStopId: 'mexico',
       );
 
-      expect(result.map((stop) => stop.id).toList(), [
-        'bole',
-        'megenagna',
-        'mexico',
-      ]);
+      expect(result, isEmpty);
     });
 
     test('returns only the selected journey segment', () async {
       final result = await repository.stopsForJourney(
         routeId: 'route_forward',
-        boardStopId: 'megenagna',
-        alightStopId: 'mexico',
+        boardStopId: 'mexico',
+        alightStopId: 'bole',
       );
 
-      expect(result.map((stop) => stop.id).toList(), ['megenagna', 'mexico']);
+      expect(result.map((stop) => stop.id).toList(), [
+        'mexico',
+        'megenagna',
+        'bole',
+      ]);
     });
 
     test('returns empty journey stops for invalid endpoints', () async {
@@ -217,6 +245,13 @@ void main() {
 
       expect(sameStop, isEmpty);
       expect(missingStop, isEmpty);
+      expect(
+        await repository.findRoutes(
+          boardStopId: 'mexico',
+          alightStopId: 'unknown',
+        ),
+        isEmpty,
+      );
     });
 
     test('does not assume a reverse fare exists', () async {

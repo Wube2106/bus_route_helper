@@ -109,3 +109,7 @@ The following checks remain separate from the completed M2 automated accessibili
 | Android build and installation | Verify a successful Android build and installation on a device. | NOT YET VERIFIED |
 | Manual TalkBack testing | Navigate the application using TalkBack on an Android device. | NOT YET VERIFIED |
 | Runtime platform and system accessibility review | Check relevant device-level surfaces and runtime states. | NOT YET VERIFIED |
+
+## Phase 6 verification
+
+Automated screen tests passed at 360px and 900px, including the existing 200% text-scaling and selected contrast checks. The icon-only buttons reviewed have tooltips. New tests verify clear loading, empty and error messages on Home, Results, Compare and Saved screens. TalkBack navigation and physical-device accessibility remain unverified. See [QA_PHASE6.md](QA_PHASE6.md).

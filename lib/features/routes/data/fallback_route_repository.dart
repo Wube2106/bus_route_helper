@@ -20,10 +20,7 @@ class RouteRepositoryException implements Exception {
 
 /// Uses REST first and falls back to Drift only when the API is unreachable.
 class FallbackRouteRepository implements RouteRepository {
-  const FallbackRouteRepository({
-    required this.remote,
-    required this.local,
-  });
+  const FallbackRouteRepository({required this.remote, required this.local});
 
   final RouteRepository remote;
   final RouteRepository local;
@@ -55,83 +52,75 @@ class FallbackRouteRepository implements RouteRepository {
       _withFallback(remote.popularStops, local.popularStops);
 
   @override
-  Future<List<Stop>> searchStops(String query) =>
-      _withFallback(
-        () => remote.searchStops(query),
-        () => local.searchStops(query),
-      );
+  Future<List<Stop>> searchStops(String query) => _withFallback(
+    () => remote.searchStops(query),
+    () => local.searchStops(query),
+  );
 
   @override
   Future<Stop?> stopById(String id) =>
-      _withFallback(
-        () => remote.stopById(id),
-        () => local.stopById(id),
-      );
+      _withFallback(() => remote.stopById(id), () => local.stopById(id));
 
   @override
   Future<BusRoute?> routeById(String id) =>
-      _withFallback(
-        () => remote.routeById(id),
-        () => local.routeById(id),
-      );
+      _withFallback(() => remote.routeById(id), () => local.routeById(id));
 
   @override
   Future<List<BusRoute>> findRoutes({
     required String boardStopId,
     required String alightStopId,
-  }) =>
-      _withFallback(
-        () => remote.findRoutes(
-          boardStopId: boardStopId,
-          alightStopId: alightStopId,
-        ),
-        () => local.findRoutes(
-          boardStopId: boardStopId,
-          alightStopId: alightStopId,
-        ),
-      );
+  }) => _withFallback(
+    () =>
+        remote.findRoutes(boardStopId: boardStopId, alightStopId: alightStopId),
+    () =>
+        local.findRoutes(boardStopId: boardStopId, alightStopId: alightStopId),
+  );
 
   @override
-  Future<List<Stop>> stopsOfRoute(String routeId) =>
-      _withFallback(
-        () => remote.stopsOfRoute(routeId),
-        () => local.stopsOfRoute(routeId),
-      );
+  Future<List<Stop>> stopsOfRoute(String routeId) => _withFallback(
+    () => remote.stopsOfRoute(routeId),
+    () => local.stopsOfRoute(routeId),
+  );
 
   @override
   Future<List<Stop>> stopsForJourney({
     required String routeId,
     required String boardStopId,
     required String alightStopId,
-  }) =>
+  }) => _withFallback(
+    () => remote.stopsForJourney(
+      routeId: routeId,
+      boardStopId: boardStopId,
+      alightStopId: alightStopId,
+    ),
+    () => local.stopsForJourney(
+      routeId: routeId,
+      boardStopId: boardStopId,
+      alightStopId: alightStopId,
+    ),
+  );
+
+  @override
+  Future<List<RouteShapePoint>> shapePointsOfRoute(String routeId) =>
       _withFallback(
-        () => remote.stopsForJourney(
-          routeId: routeId,
-          boardStopId: boardStopId,
-          alightStopId: alightStopId,
-        ),
-        () => local.stopsForJourney(
-          routeId: routeId,
-          boardStopId: boardStopId,
-          alightStopId: alightStopId,
-        ),
+        () => remote.shapePointsOfRoute(routeId),
+        () => local.shapePointsOfRoute(routeId),
       );
   @override
   Future<Fare?> fareFor({
     required String routeId,
     required String fromStopId,
     required String toStopId,
-  }) =>
-      _withFallback(
-        () => remote.fareFor(
-          routeId: routeId,
-          fromStopId: fromStopId,
-          toStopId: toStopId,
-        ),
-        () => local.fareFor(
-          routeId: routeId,
-          fromStopId: fromStopId,
-          toStopId: toStopId,
-        ),
-      );
+  }) => _withFallback(
+    () => remote.fareFor(
+      routeId: routeId,
+      fromStopId: fromStopId,
+      toStopId: toStopId,
+    ),
+    () => local.fareFor(
+      routeId: routeId,
+      fromStopId: fromStopId,
+      toStopId: toStopId,
+    ),
+  );
 }

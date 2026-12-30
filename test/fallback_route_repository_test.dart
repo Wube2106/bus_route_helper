@@ -58,11 +58,15 @@ class FakeRouteRepository implements RouteRepository {
 
   @override
   Future<List<Stop>> stopsOfRoute(String routeId) => _result([sampleStop]);
-  @override  Future<List<Stop>> stopsForJourney({
+  @override
+  Future<List<Stop>> stopsForJourney({
     required String routeId,
     required String boardStopId,
     required String alightStopId,
   }) => _result([sampleStop]);
+
+  @override
+  Future<List<RouteShapePoint>> shapePointsOfRoute(String routeId) async => [];
   @override
   Future<Fare?> fareFor({
     required String routeId,
@@ -143,6 +147,32 @@ void main() {
             (error) => error.code,
             'code',
             'invalid_response',
+          ),
+        ),
+      );
+
+      expect(remote.calls, 1);
+      expect(local.calls, 0);
+    });
+
+    test('does not use local repository for HTTP server errors', () async {
+      final remote = FakeRouteRepository(
+        error: const RouteApiException(
+          message: 'Server error',
+          statusCode: 503,
+          code: 'http_error',
+        ),
+      );
+      final local = FakeRouteRepository();
+      final repository = FallbackRouteRepository(remote: remote, local: local);
+
+      await expectLater(
+        repository.popularStops(),
+        throwsA(
+          isA<RouteApiException>().having(
+            (error) => error.statusCode,
+            'statusCode',
+            503,
           ),
         ),
       );

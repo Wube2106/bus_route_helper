@@ -31,8 +31,8 @@ class CompareSelectionNotifier extends Notifier<List<String>> {
 
 final compareSelectionProvider =
     NotifierProvider<CompareSelectionNotifier, List<String>>(
-  CompareSelectionNotifier.new,
-);
+      CompareSelectionNotifier.new,
+    );
 
 /// The full route objects for the picked ids, in the order they were picked.
 final comparedRoutesProvider = FutureProvider<List<BusRoute>>((ref) async {

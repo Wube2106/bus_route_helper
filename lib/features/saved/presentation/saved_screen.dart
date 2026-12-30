@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../auth/presentation/auth_providers.dart';
 import 'saved_providers.dart';
 import 'saved_view_providers.dart';
+import '../../routes/presentation/fare_presentation.dart';
+import '../../search/presentation/search_providers.dart';
 
 class SavedScreen extends ConsumerWidget {
   const SavedScreen({super.key});
@@ -37,17 +39,28 @@ class SavedScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Saved Routes')),
+      appBar: AppBar(
+        title: const Text('Saved Routes'),
+        actions: [
+          IconButton(
+            tooltip: 'Account',
+            icon: const Icon(Icons.account_circle_outlined),
+            onPressed: () => context.go('/account'),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           ListTile(
-            leading: const Icon(Icons.person_outline),
-            title: Text(user.email),
-            trailing: TextButton(
-              onPressed: () => ref.read(authStateProvider.notifier).signOut(),
-              child: const Text('Sign out'),
+            leading: const CircleAvatar(
+              child: Icon(Icons.account_circle_outlined),
             ),
+            title: Text(user.email),
+            subtitle: const Text('Signed in'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.go('/account'),
           ),
+          const Divider(height: 1),
           Expanded(
             child: entries.when(
               loading: () => const Center(child: CircularProgressIndicator()),
@@ -70,16 +83,44 @@ class SavedScreen extends ConsumerWidget {
                         child: ListTile(
                           title: Text(e.routeName),
                           subtitle: Text(
-                            '${e.typeLabel} · ${e.fromName} → ${e.toName}',
+                            e.isAvailable
+                                ? '${e.typeLabel} · ${e.fromName} → ${e.toName}\n'
+                                      '${e.fare == null ? 'Fare unavailable' : formatRecordedFare(e.fare!)}'
+                                : 'This route is no longer available · ${e.fromName} → ${e.toName}',
                           ),
+                          isThreeLine: true,
                           trailing: IconButton(
                             icon: const Icon(Icons.delete_outline),
                             tooltip: 'Remove',
-                            onPressed: () => ref
-                                .read(savedRoutesProvider.notifier)
-                                .remove(e.saved),
+                            onPressed: () async {
+                              try {
+                                await ref
+                                    .read(savedRoutesProvider.notifier)
+                                    .remove(e.saved);
+                              } catch (_) {
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Could not remove this route. Please try again.',
+                                      ),
+                                    ),
+                                  );
+                                }
+                              }
+                            },
                           ),
-                          onTap: () => context.go('/route/${e.saved.routeId}'),
+                          onTap: e.isAvailable
+                              ? () {
+                                  ref
+                                      .read(journeyQueryProvider.notifier)
+                                      .setJourney(
+                                        fromId: e.saved.boardStopId,
+                                        toId: e.saved.alightStopId,
+                                      );
+                                  context.go('/route/${e.saved.routeId}');
+                                }
+                              : null,
                         ),
                       ),
                   ],

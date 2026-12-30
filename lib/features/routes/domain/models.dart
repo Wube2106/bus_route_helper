@@ -43,3 +43,13 @@ abstract class Fare with _$Fare {
     required DateTime checkedOn,
   }) = _Fare;
 }
+
+@freezed
+abstract class RouteShapePoint with _$RouteShapePoint {
+  const factory RouteShapePoint({
+    required String routeId,
+    required int position,
+    required double latitude,
+    required double longitude,
+  }) = _RouteShapePoint;
+}

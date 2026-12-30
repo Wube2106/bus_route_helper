@@ -1,4 +1,4 @@
-﻿import 'package:bus_route_helper/features/routes/data/database/app_database.dart';
+import 'package:bus_route_helper/features/routes/data/database/app_database.dart';
 import 'package:bus_route_helper/features/routes/data/database/database_seeder.dart';
 import 'package:bus_route_helper/features/routes/presentation/providers.dart';
 import 'package:drift/native.dart';
@@ -12,9 +12,7 @@ Future<ProviderContainer> makeSeededContainer() async {
     await seedDatabase(database);
 
     final container = ProviderContainer(
-      overrides: [
-        appDatabaseProvider.overrideWithValue(database),
-      ],
+      overrides: [appDatabaseProvider.overrideWithValue(database)],
     );
 
     addTearDown(() async {

@@ -11,9 +11,7 @@ double contrast(Color a, Color b) {
 
 void main() {
   test('Material 3 theme meets accessibility contrast targets', () {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF0B6B3A),
-    );
+    final scheme = ColorScheme.fromSeed(seedColor: const Color(0xFF0B6B3A));
 
     expect(
       contrast(scheme.onSurface, scheme.surface),

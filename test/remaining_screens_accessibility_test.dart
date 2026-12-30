@@ -81,8 +81,28 @@ void main() {
         overrides: [
           compareEntriesProvider.overrideWith(
             (ref) async => [
-              (route: _routeOne, stopCount: 5, fareEtb: 25.0),
-              (route: _routeTwo, stopCount: 7, fareEtb: 30.0),
+              (
+                route: _routeOne,
+                stopCount: 5,
+                fare: Fare(
+                  routeId: 'r1',
+                  fromStopId: 'mexico',
+                  toStopId: 'bole',
+                  amountEtb: 25,
+                  checkedOn: DateTime(2026, 12, 25),
+                ),
+              ),
+              (
+                route: _routeTwo,
+                stopCount: 7,
+                fare: Fare(
+                  routeId: 'r2',
+                  fromStopId: 'mexico',
+                  toStopId: 'bole',
+                  amountEtb: 30,
+                  checkedOn: DateTime(2026, 12, 25),
+                ),
+              ),
             ],
           ),
           compareJourneyNamesProvider.overrideWith(
@@ -119,8 +139,28 @@ void main() {
         overrides: [
           compareEntriesProvider.overrideWith(
             (ref) async => [
-              (route: _routeOne, stopCount: 5, fareEtb: 25.0),
-              (route: _routeTwo, stopCount: 7, fareEtb: 30.0),
+              (
+                route: _routeOne,
+                stopCount: 5,
+                fare: Fare(
+                  routeId: 'r1',
+                  fromStopId: 'mexico',
+                  toStopId: 'bole',
+                  amountEtb: 25,
+                  checkedOn: DateTime(2026, 12, 25),
+                ),
+              ),
+              (
+                route: _routeTwo,
+                stopCount: 7,
+                fare: Fare(
+                  routeId: 'r2',
+                  fromStopId: 'mexico',
+                  toStopId: 'bole',
+                  amountEtb: 30,
+                  checkedOn: DateTime(2026, 12, 25),
+                ),
+              ),
             ],
           ),
           compareJourneyNamesProvider.overrideWith(
@@ -152,8 +192,28 @@ void main() {
         overrides: [
           compareEntriesProvider.overrideWith(
             (ref) async => [
-              (route: _routeOne, stopCount: 5, fareEtb: 25.0),
-              (route: _routeTwo, stopCount: 7, fareEtb: 30.0),
+              (
+                route: _routeOne,
+                stopCount: 5,
+                fare: Fare(
+                  routeId: 'r1',
+                  fromStopId: 'mexico',
+                  toStopId: 'bole',
+                  amountEtb: 25,
+                  checkedOn: DateTime(2026, 12, 25),
+                ),
+              ),
+              (
+                route: _routeTwo,
+                stopCount: 7,
+                fare: Fare(
+                  routeId: 'r2',
+                  fromStopId: 'mexico',
+                  toStopId: 'bole',
+                  amountEtb: 30,
+                  checkedOn: DateTime(2026, 12, 25),
+                ),
+              ),
             ],
           ),
           compareJourneyNamesProvider.overrideWith(

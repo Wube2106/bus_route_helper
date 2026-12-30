@@ -22,8 +22,13 @@ dependencies:
   firebase_auth: ^7.2.0
   cloud_firestore: ^7.3.0
   http: ^1.7.0
+  flutter_map: 8.4.0
+  latlong2: ^0.10.1
+  geolocator: ^14.2.0
 
 dev_dependencies:
+  integration_test:
+    sdk: flutter
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
@@ -36,3 +41,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/data/addismap_selected_routes.json
+    - assets/data/confirmed_route_fares.json

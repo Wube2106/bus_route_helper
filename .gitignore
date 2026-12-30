@@ -39,3 +39,16 @@ __pycache__/
 
 # Test coverage output
 coverage/
+
+# Required Drift web database worker
+!web/drift_worker.js
+
+# Android release signing material
+android/key.properties
+*.jks
+*.keystore
+
+# Firebase emulator logs and cache
+*-debug.log
+firebase-debug*.log
+.firebase/

@@ -1,6 +1,6 @@
 ﻿# Privacy Policy and Data Safety — Bus Route Helper
 
-**Last reviewed:** 22 December 2026
+**Last reviewed:** 30 December 2026
 
 ## 1. Introduction
 
@@ -62,7 +62,9 @@ Firebase is a third-party service. Information sent to Firebase is handled accor
 
 The Flutter application uses Firebase Authentication for account operations and Cloud Firestore for saved journeys.
 
-The current Flutter source does not implement an HTTP client for the separate FastAPI backend or an external AI service. The AI-consent preference is stored locally and does not itself transmit journey information to an AI provider.
+Optional hosted suggestions send selected stop IDs, candidate route IDs and the preference to the FastAPI backend after explicit consent. The backend sends route names, types, endpoint names, stop counts, known fares and the preference to OpenAI. Account credentials and Firebase tokens are excluded. The OpenAI request disables response storage. Provider processing and retention are subject to applicable service terms and account settings.
+
+Consent is stored locally and can be revoked through Hosted AI options. Local suggestions and journey search remain available without consent. See AI_FEATURE.md for configuration and failure handling.
 
 Local transport data and preferences remain on the device.
 
@@ -75,23 +77,25 @@ Local transport data and preferences remain on the device.
 
 ## 7. Android permissions
 
-The main `android/app/src/main/AndroidManifest.xml` does not explicitly declare application permissions.
+The main Android manifest declares internet and coarse and fine location permissions. Location is used for the map and nearest-stop display.
 
 Third-party Flutter plugins may contribute permissions through Android manifest merging.
 
 ## 8. Data safety summary
 
-| Data | Storage | Purpose | User control |
-|---|---|---|---|
-| Email address | Firebase Authentication | Account access | Managed through authentication account controls |
-| Password | Firebase Authentication | Account access | Managed through Firebase Authentication |
-| Firebase user ID | Firebase services | Account association | Used for authenticated account features |
-| Saved route and stop IDs | Cloud Firestore | Save and retrieve journeys | Individual journeys can be removed |
-| Saved-route creation date | Cloud Firestore | Record when a journey was saved | Removed with the saved journey |
-| Last-search stop IDs | Local SharedPreferences | Restore search | Clear application data |
-| Transport filter | Local SharedPreferences | Restore preference | Clear application data |
-| AI-consent preference | Local SharedPreferences | Remember consent choice | Clear application data |
-| Route, stop, and fare records | Local Drift database | Provide transport information | Clear application data |
+| Data | Purpose | Storage location | Transmitted externally | Retention or deletion | Security controls |
+|---|---|---|---|---|---|
+| Email and password | Register and authenticate | Firebase Authentication | Sent to Firebase Authentication over its SDK connection | Managed by Firebase; the app has no account-deletion flow | Firebase Authentication and TLS; password is not stored in the app database |
+| Firebase user ID | Associate cloud data with an account | Firebase Auth state and Firestore path | Sent to Firebase services for authenticated requests | Follows the account and cloud record lifecycle | Firestore rules require the signed-in owner and validate saved-route fields |
+| Saved route ID, boarding/alighting stop IDs, saved timestamp | Save and show journeys | Firestore `users/{userId}/saved_routes` | Sent to Cloud Firestore when a signed-in user saves or removes a journey | Retained until the user removes the entry or the cloud record is otherwise deleted | Firebase Auth and owner-scoped Firestore rules |
+| Last-search stop IDs and transport filter | Restore the Home search | Local SharedPreferences | Stop IDs are also sent to FastAPI when the user makes a route/stop query; the preference itself is not sent as a profile | Remains on device until overwritten or app data is cleared | Platform application storage |
+| Route, stop, route-stop and fare data | Search and display journeys | Local Drift/SQLite, loaded from the bundled dataset | Route/stop search requests go to the configured FastAPI service; the static dataset itself is not user data | Remains locally until app data is cleared or the app is removed | Data is bundled as app assets and stored in the app's local database |
+| AI consent choice | Remember opt-in or revocation | Local SharedPreferences | The choice itself is not sent; an opted-in suggestion request sends selected stop IDs, candidate IDs and preference to FastAPI, which forwards route facts and preference to OpenAI | Remains until changed or app data is cleared; previously sent requests cannot be recalled | Request only after explicit consent; account credentials and Firebase tokens are excluded; OpenAI request disables response storage |
+| Device location | Show current position and nearby stops | Used by the map while running; not saved in journeys | The app does not send the position to FastAPI. Map tile requests can reveal the viewed area and IP address to the configured tile service | Not persisted by this application | Android location permission; user can deny or revoke it in system settings |
+
+The hosted API has not been deployed. When deployed, backend operational logs
+and provider retention depend on the hosting and provider settings configured
+by the operator; this repository does not establish those production settings.
 
 ## 9. Privacy commitment
 
@@ -99,3 +103,8 @@ The project aims to use information only for the application's stated functional
 
 This policy describes the application's implemented data-handling behavior and is maintained as part of the project documentation.
 
+## Device location and map tiles
+
+When permission is granted, the map uses the device position to show the current-location marker and nearby stops. The app does not store the position in saved journeys. Map tile requests go to the configured tile service, by default OpenStreetMap, and can reveal the viewed area and IP address to that service. Location permission can be denied or changed in system settings.
+
+Development uses local Firebase emulators with a demo project. Production uses the configured Firebase project. See ENVIRONMENTS.md for the separation.

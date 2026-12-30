@@ -1,4 +1,4 @@
-﻿import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../domain/app_user.dart';
 import '../domain/auth_repository.dart';
@@ -9,10 +9,7 @@ class FirebaseAuthRepository implements AuthRepository {
   final FirebaseAuth _firebaseAuth;
 
   AppUser _mapUser(User user) {
-    return AppUser(
-      uid: user.uid,
-      email: user.email ?? '',
-    );
+    return AppUser(uid: user.uid, email: user.email ?? '');
   }
 
   @override
@@ -32,8 +29,7 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   Future<AppUser> register(String email, String password) async {
     try {
-      final credential =
-          await _firebaseAuth.createUserWithEmailAndPassword(
+      final credential = await _firebaseAuth.createUserWithEmailAndPassword(
         email: email.trim(),
         password: password,
       );

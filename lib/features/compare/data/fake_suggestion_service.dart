@@ -1,4 +1,4 @@
-﻿import '../domain/suggestion_service.dart';
+import '../domain/suggestion_service.dart';
 
 class FakeSuggestionService implements SuggestionService {
   @override
@@ -7,6 +7,8 @@ class FakeSuggestionService implements SuggestionService {
     required String toName,
     required Preference preference,
     required List<RouteOption> options,
+    String? fromStopId,
+    String? toStopId,
   }) async {
     if (options.isEmpty) {
       throw const SuggestionException('Pick routes to compare first.');
@@ -21,68 +23,85 @@ class FakeSuggestionService implements SuggestionService {
         final first = options.first;
         return Suggestion(
           routeId: first.routeId,
-          reason: '${first.name} is a good option from $fromName to $toName.',
+          reason:
+              '${first.name} is one of the available options from '
+              '$fromName to $toName. No particular preference was applied.',
         );
     }
   }
+
+  double? _fare(RouteOption option) => option.fare?.amountEtb;
 
   String _etb(double value) =>
       value == value.roundToDouble() ? value.toStringAsFixed(0) : '$value';
 
   Suggestion _cheapest(List<RouteOption> options) {
-    final knownFares = options.where((option) => option.fareEtb != null).toList();
+    final knownFares = options
+        .where((option) => _fare(option) != null)
+        .toList();
 
     if (knownFares.isEmpty) {
       throw const SuggestionException(
-        'A cheapest route cannot be suggested because fare information is unavailable.',
+        'A fare-based suggestion is unavailable because none of the '
+        'compared routes has a recorded fare.',
       );
     }
 
     knownFares.sort((a, b) {
-      final byFare = a.fareEtb!.compareTo(b.fareEtb!);
+      final byFare = _fare(a)!.compareTo(_fare(b)!);
       return byFare != 0 ? byFare : a.stopCount.compareTo(b.stopCount);
     });
 
     final best = knownFares.first;
     final second = knownFares.length > 1 ? knownFares[1] : null;
     final hasUnknownFares = knownFares.length < options.length;
+    final amount = _etb(_fare(best)!);
 
-    if (second == null || best.fareEtb! < second.fareEtb!) {
-      final qualification = hasUnknownFares
-          ? ' It has the lowest known fare; other route fares are unavailable.'
-          : '';
+    final qualification = hasUnknownFares
+        ? ' Other compared routes have no recorded fare, so this may not '
+              'be the cheapest overall.'
+        : '';
+
+    if (second == null || _fare(best)! < _fare(second)!) {
       return Suggestion(
         routeId: best.routeId,
-        reason: '${best.name} has the lowest known fare '
-            '(ETB ${_etb(best.fareEtb!)}).$qualification',
+        reason:
+            '${best.name} has the lowest recorded fare '
+            '(ETB $amount).$qualification',
       );
     }
 
-    if (best.stopCount < second.stopCount) {
+    if (_fare(best) == _fare(second) && best.stopCount < second.stopCount) {
       return Suggestion(
         routeId: best.routeId,
-        reason: 'The fares are the same (ETB ${_etb(best.fareEtb!)}), but '
-            '${best.name} has fewer stops (${best.stopCount}).',
+        reason:
+            'The recorded fares are equal (ETB $amount), but ${best.name} has fewer stops '
+            '(${best.stopCount}).$qualification',
       );
     }
 
     return Suggestion(
       routeId: best.routeId,
-      reason: 'The options with known fares have the same fare and number '
-          'of stops, so ${best.name} is as good as the others.',
+      reason:
+          'The compared routes with recorded fares have the same fare '
+          'and stop count. ${best.name} is one of the tied options; '
+          'the recorded fares are equal.$qualification',
     );
   }
 
   Suggestion _fewestStops(List<RouteOption> options) {
-    final sorted = [...options]..sort((a, b) {
+    final sorted = [...options]
+      ..sort((a, b) {
         final byStops = a.stopCount.compareTo(b.stopCount);
         if (byStops != 0) return byStops;
 
-        if (a.fareEtb == null && b.fareEtb != null) return 1;
-        if (a.fareEtb != null && b.fareEtb == null) return -1;
-        if (a.fareEtb == null || b.fareEtb == null) return 0;
+        final aFare = _fare(a);
+        final bFare = _fare(b);
+        if (aFare == null && bFare != null) return 1;
+        if (aFare != null && bFare == null) return -1;
+        if (aFare == null || bFare == null) return 0;
 
-        return a.fareEtb!.compareTo(b.fareEtb!);
+        return aFare.compareTo(bFare);
       });
 
     final best = sorted.first;
@@ -95,30 +114,34 @@ class FakeSuggestionService implements SuggestionService {
       );
     }
 
-    if (best.fareEtb != null &&
-        second.fareEtb != null &&
-        best.fareEtb! < second.fareEtb!) {
+    final bestFare = _fare(best);
+    final secondFare = _fare(second);
+
+    if (bestFare != null && secondFare != null && bestFare < secondFare) {
       return Suggestion(
         routeId: best.routeId,
-        reason: 'Both options have the same number of stops '
-            '(${best.stopCount}). ${best.name} has the lower fare '
-            '(ETB ${_etb(best.fareEtb!)}).',
+        reason:
+            'The options have the same number of stops '
+            '(${best.stopCount}). ${best.name} has the lower recorded '
+            'fare (ETB ${_etb(bestFare)}).',
       );
     }
 
-    if (best.fareEtb != null && second.fareEtb == null) {
+    if (bestFare != null && secondFare == null) {
       return Suggestion(
         routeId: best.routeId,
-        reason: 'Both options have the same number of stops '
-            '(${best.stopCount}). ${best.name} has a known fare '
-            '(ETB ${_etb(best.fareEtb!)}); the other fare is unavailable.',
+        reason:
+            'The options have the same number of stops '
+            '(${best.stopCount}). ${best.name} has a recorded fare '
+            '(ETB ${_etb(bestFare)}); the other fare is unknown.',
       );
     }
 
     return Suggestion(
       routeId: best.routeId,
-      reason: 'The options have the same number of stops. '
-          '${best.name} is one of the options with the fewest stops.',
+      reason:
+          'The options have the same number of stops. ${best.name} is '
+          'one of the options with the fewest stops.',
     );
   }
 }

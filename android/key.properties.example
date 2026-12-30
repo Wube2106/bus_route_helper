@@ -1,0 +1,6 @@
+# Copy to android/key.properties locally. Never commit the real file.
+# Use an existing release keystore outside the repository.
+storeFile=C:/secure/keystores/bus-route-helper-release.jks
+storePassword=REPLACE_LOCALLY
+keyAlias=REPLACE_LOCALLY
+keyPassword=REPLACE_LOCALLY

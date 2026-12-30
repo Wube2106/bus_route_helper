@@ -19,11 +19,12 @@ void main() {
 
   test('the stops of each route are numbered 0, 1, 2 and so on', () {
     for (final route in sampleRoutes) {
-      final positions = sampleRouteStops
-          .where((rs) => rs.routeId == route.id)
-          .map((rs) => rs.position)
-          .toList()
-        ..sort();
+      final positions =
+          sampleRouteStops
+              .where((rs) => rs.routeId == route.id)
+              .map((rs) => rs.position)
+              .toList()
+            ..sort();
       expect(positions, List.generate(positions.length, (i) => i));
     }
   });

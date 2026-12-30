@@ -1,4 +1,4 @@
-﻿import '../../routes/domain/models.dart';
+import '../../routes/domain/models.dart';
 
 enum Preference { cheapest, fewestStops, none }
 
@@ -8,21 +8,28 @@ class RouteOption {
     required this.name,
     required this.type,
     required this.stopCount,
-    required this.fareEtb,
+    required this.fare,
   });
 
   final String routeId;
   final String name;
   final TransportType type;
   final int stopCount;
-  final double? fareEtb;
+  final Fare? fare;
 }
 
 class Suggestion {
-  const Suggestion({required this.routeId, required this.reason});
+  const Suggestion({
+    required this.routeId,
+    required this.reason,
+    this.hosted = false,
+    this.notice,
+  });
 
   final String routeId;
   final String reason;
+  final bool hosted;
+  final String? notice;
 }
 
 class SuggestionException implements Exception {
@@ -37,5 +44,7 @@ abstract interface class SuggestionService {
     required String toName,
     required Preference preference,
     required List<RouteOption> options,
+    String? fromStopId,
+    String? toStopId,
   });
 }

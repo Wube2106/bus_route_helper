@@ -9,9 +9,7 @@ void main() {
       final auth = MockFirebaseAuth();
 
       final container = ProviderContainer(
-        overrides: [
-          firebaseAuthProvider.overrideWithValue(auth),
-        ],
+        overrides: [firebaseAuthProvider.overrideWithValue(auth)],
       );
       addTearDown(container.dispose);
 
@@ -20,16 +18,11 @@ void main() {
 
     test('updates state after signing in', () async {
       final auth = MockFirebaseAuth(
-        mockUser: MockUser(
-          uid: 'user-123',
-          email: 'test@example.com',
-        ),
+        mockUser: MockUser(uid: 'user-123', email: 'test@example.com'),
       );
 
       final container = ProviderContainer(
-        overrides: [
-          firebaseAuthProvider.overrideWithValue(auth),
-        ],
+        overrides: [firebaseAuthProvider.overrideWithValue(auth)],
       );
       addTearDown(container.dispose);
 
@@ -48,9 +41,7 @@ void main() {
       final auth = MockFirebaseAuth();
 
       final container = ProviderContainer(
-        overrides: [
-          firebaseAuthProvider.overrideWithValue(auth),
-        ],
+        overrides: [firebaseAuthProvider.overrideWithValue(auth)],
       );
       addTearDown(container.dispose);
 
@@ -67,16 +58,11 @@ void main() {
     test('clears state after signing out', () async {
       final auth = MockFirebaseAuth(
         signedIn: true,
-        mockUser: MockUser(
-          uid: 'user-123',
-          email: 'test@example.com',
-        ),
+        mockUser: MockUser(uid: 'user-123', email: 'test@example.com'),
       );
 
       final container = ProviderContainer(
-        overrides: [
-          firebaseAuthProvider.overrideWithValue(auth),
-        ],
+        overrides: [firebaseAuthProvider.overrideWithValue(auth)],
       );
       addTearDown(container.dispose);
 

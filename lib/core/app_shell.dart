@@ -18,7 +18,9 @@ class AppShell extends StatelessWidget {
           NavigationDestination(icon: Icon(Icons.search), label: 'Search'),
           NavigationDestination(icon: Icon(Icons.map_outlined), label: 'Map'),
           NavigationDestination(
-              icon: Icon(Icons.bookmark_border), label: 'Saved'),
+            icon: Icon(Icons.bookmark_border),
+            label: 'Saved',
+          ),
         ],
       ),
     );

@@ -230,17 +230,21 @@ All four M2 implementation pull requests were merged into main. Subsequent remed
 
 The current implementation includes Flutter HTTP communication with the FastAPI backend, REST repository mapping, local Drift fallback on connection failures, and automated tests for these components.
 
+Further Phase 2 data-quality improvements include explicit sample-fare presentation with recorded dates and unverified status, stricter REST response validation, and automated Flutter–FastAPI dataset parity and integrity checks. The parity test compares stops, routes, ordered route-stop entries, and fares. Integrity assertions cover coordinate ranges, route-stop uniqueness, minimum route length, and duplicate fare records.
+
+The dataset remains sample data. Passing parity and structural checks confirms consistency between the Flutter and FastAPI datasets; it does not establish real-world fare or route accuracy.
+
 Additional verification has been performed for loading, error, and empty states; accessibility-related widget behavior; and selected color-contrast combinations.
 
 ### Final verification results
 
 | Verification | Result | Status |
 |---|---|---|
-| Flutter automated tests | 123 passed. | PASS |
+| Flutter automated tests | 153 passed. | PASS |
 | Flutter source-line coverage, excluding generated files | 1,033 / 1,407 — 73.42%; target: 60%. | PASS |
 | Flutter line coverage, including generated files | 1,295 / 2,624 — 49.35%; informational. | RECORDED |
 | Flutter static analysis | `flutter analyze --fatal-infos` - No issues found. | PASS |
-| Backend tests | 12 passed, 0 failed; 2 deprecation warnings. | PASS |
+| Backend tests | 13 passed, 0 failed; 2 dependency deprecation warnings. | PASS |
 | README setup instructions | Reviewed, including backend and Chrome startup commands. | PASS |
 | Automated 200% text scaling | All seven inventoried feature screens passed widget tests. | PASS |
 
@@ -261,3 +265,68 @@ The following release and device-level items remain scheduled for final verifica
 | Android build and installation | Verify a successful Android build and installation on a device. | NOT YET VERIFIED |
 | Manual TalkBack testing | Verify screen-reader navigation on an Android device. | NOT YET VERIFIED |
 | Runtime platform and system accessibility review | Review relevant device-level surfaces and runtime states. | NOT YET VERIFIED |
+
+# Phase 3 — Implementation and acceptance closure
+
+The application uses the selected GTFS dataset with 16 routes and 52 original stops. Passenger grouping produces 50 choices while preserving route-specific stop IDs and ordering. Journey search, four popular destinations, route-specific confirmed fares, and maps using available GTFS geometry are implemented. Incomplete geometry is identified in the map.
+
+Save provides loading, success and error feedback. Firebase Authentication and user-scoped Firestore storage support saved journeys. The user manually verified live sign-in, saving A24 and Tx KRK 002, viewing both entries, persistence after restart or reload, removing Tx KRK 002 while retaining A24, and isolation from a second account.
+
+| Route | Anbessa | Minibus |
+|---|---:|---:|
+| A24 | 20 ETB | 40 ETB |
+| Tx KRK 002 | 15 ETB | 30 ETB |
+
+The preceding automated verification passed 191 Flutter tests, static analysis with fatal infos, and the release web build. Physical Android GPS acceptance remains outstanding. Phase 3 implementation and documentation are closed with that device check recorded separately.
+
+## Phase 6 quality assurance
+
+The full Flutter coverage run passed 216 tests and measured 2,204 of 3,656 lines (60.28%). Backend and Firebase emulator tests passed. Browser integration exercised the local emulator account and journey flows. See [QA_PHASE6.md](QA_PHASE6.md) for rubric evidence and remaining device, deployment and submission checks. Final tagging and release preparation remain outside this phase.
+
+# Final submission readiness — Phase 7
+
+## Milestone status
+
+| Milestone | Status | Evidence |
+|---|---|---|
+| M1 | Historical milestone record retained | M1 implementation, test output and PR history are recorded above. |
+| M2 | Historical milestone record retained | M2 implementation and remediation evidence are recorded above. |
+| Final | Implementation and Phase 6 automated QA are recorded; submission gates remain | `QA_PHASE6.md`, `RELEASE.md` and `FINAL_SUBMISSION_CHECKLIST.md` identify the final test, deployment, device and GitHub-tag evidence. |
+
+## Final rubric evidence review
+
+The table below maps the official final rubric to the evidence currently in this repository. A numeric self-score is deliberately left for the group to confirm against its full process history and live evidence; the status column records what is actually verified and what remains open.
+
+| Rubric area | Points | Evidence available | Current status / scoring limit |
+|---|---:|---|---|
+| Functionality | 20 | Route/fare, empty/error, saved journey and browser journey-flow tests; Phase 3 live Firebase save, persistence, removal and account-isolation acceptance | Automated and reported user acceptance exist; final submission rerun and genuine Phase 7 user test are still needed for a complete top-level claim. |
+| Architecture and code quality | 15 | Feature-first structure, Riverpod, immutable models, repository interfaces and Phase 6 analyzer result | Phase 6 analyzer passed; rerun on the final reviewed working tree. |
+| Data and backend | 15 | Drift, REST and Firebase repositories; route parity; owner-scoped Firestore rules; emulator tests | The supplied live HTTPS endpoint responds, but returns 12 routes/18 stops and 404 for a selected GTFS route; it is stale relative to the 16-route/52-stop asset. Render redeploy access is required. |
+| Testing | 15 | 216 Flutter tests, 60.28% measured coverage, 37 backend tests, 3 rules tests and browser integration in `QA_PHASE6.md` | Phase 6 evidence passes the 60% target; final-tag CI is pending because the group creates that tag. |
+| Device feature | 5 | Location behind a service interface; fake tests cover granted, denied, permanently denied, services off, request failure and timeout | Automated checks passed; physical Android GPS and permission dialog checks are pending. |
+| AI feature | 5 | Explicit consent, disclosure, validated hosted decision, local fallback and mocked provider failure tests | Automated checks passed; the only reported live hosted request returned `429 provider_rate_limited`. |
+| User experience and accessibility | 10 | Responsive widget checks at 360px and 900px, 200% text scaling and selected contrast checks | Automated scope passed; physical TalkBack verification and genuine runtime screenshots are pending. |
+| Documentation | 5 | README, architecture diagram, decisions, AI usage, privacy/data-safety table, release and QA documentation | Setup and records are present; screenshot evidence and real user-test record remain open. |
+| Process | 5 | M1 and M2 PR author/reviewer history appears in the historical record above | Final-milestone review evidence for every member is not confirmed here; the group must inspect GitHub history before scoring. |
+| Release | 5 | Development and production flavors, separate IDs, emulator separation, app icon/splash and release configuration | Phase 5 debug builds passed. The URL and keystore file exist, but the deployed API is stale and local signing properties are empty; no signed release artifact exists. |
+
+## Phase 7 verification and boundaries
+
+The latest current-tree verification passed 217 Flutter tests with 2,204 / 3,656
+measured lines covered (60.28%), `flutter analyze --fatal-infos --no-pub`,
+formatting, 37 backend tests, and three Firebase emulator rules tests using JDK
+25. The local API contract check returned 16 routes, 52 stops, correct route
+details/fare, and a hosted-AI contract response using a fake provider. Both
+development and production debug APK flavors built. The route-details “View on
+map” tap-through widget test passed. Browser integration is not supported for
+web tests in this Flutter version; there is no Android device/AVD attached. The supplied HTTPS API responds,
+but its live dataset is incomplete and its schema lacks the Flutter hosted-AI
+path. The keystore exists and its local path/alias are configured, but the
+password entries are blank and no Android device is connected. Therefore no signed APK/AAB, release-ready
+production connectivity, physical GPS/TalkBack, successful live OpenAI
+response, or green final-tag CI result is claimed. An editable eight
+slide deck is available at
+`presentation/Bus_Route_Helper_Final_Presentation.pptx`; it has labelled
+screenshot placeholders pending genuine runtime captures.
+
+Genuine user testing is also pending. `USER_TEST.md` contains a ready-to-fill session record and must be completed from actual participants before submission.

@@ -6,6 +6,7 @@ import 'package:bus_route_helper/features/search/presentation/search_providers.d
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 class TestJourneyQueryNotifier extends JourneyQueryNotifier {
   @override
@@ -27,6 +28,7 @@ Widget buildScreen({
   required Future<BusRoute?> Function(String) routeLoader,
   required Future<List<Stop>> Function(String) stopsLoader,
   Future<Fare?> Function(String)? fareLoader,
+  GoRouter? router,
 }) {
   return ProviderScope(
     overrides: [
@@ -36,8 +38,13 @@ Widget buildScreen({
         (ref, id) => fareLoader?.call(id) ?? Future.value(null),
       ),
       journeyQueryProvider.overrideWith(TestJourneyQueryNotifier.new),
+      resolvedRouteJourneyProvider.overrideWith(
+        (ref, id) async => (fromId: 'mexico', toId: 'bole'),
+      ),
     ],
-    child: const MaterialApp(home: RouteDetailsScreen(routeId: 'r1')),
+    child: router == null
+        ? const MaterialApp(home: RouteDetailsScreen(routeId: 'r1'))
+        : MaterialApp.router(routerConfig: router),
   );
 }
 
@@ -141,7 +148,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Mexico - Bole'), findsOneWidget);
-      expect(find.text('ETB 25.0'), findsOneWidget);
+      expect(find.textContaining('ETB 25'), findsOneWidget);
       expect(find.text('Minibus'), findsOneWidget);
       expect(find.text('Stops along this route'), findsOneWidget);
       expect(find.text('Mexico'), findsOneWidget);
@@ -175,6 +182,48 @@ void main() {
       expect(find.text('Stops along this route'), findsOneWidget);
       expect(find.text('Mexico - Bole'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('View on map opens the selected route in the map', (
+      tester,
+    ) async {
+      final router = GoRouter(
+        initialLocation: '/route/r1',
+        routes: [
+          GoRoute(
+            path: '/route/:id',
+            builder: (context, state) =>
+                RouteDetailsScreen(routeId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/map',
+            builder: (context, state) => Scaffold(
+              appBar: AppBar(title: const Text('Map View')),
+              body: Text(
+                'Selected route: ${state.uri.queryParameters['route']}',
+              ),
+            ),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        buildScreen(
+          routeLoader: (_) async => testRoute,
+          stopsLoader: (_) async => testStops,
+          router: router,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final mapButton = find.widgetWithText(FilledButton, 'View on map');
+      expect(mapButton, findsOneWidget);
+      await tester.tap(mapButton);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Map View'), findsOneWidget);
+      expect(find.text('Selected route: r1'), findsOneWidget);
     });
   });
 }

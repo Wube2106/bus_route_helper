@@ -11,6 +11,8 @@ typedef SavedEntry = ({
   String typeLabel,
   String fromName,
   String toName,
+  Fare? fare,
+  bool isAvailable,
 });
 
 final savedEntriesProvider = FutureProvider<List<SavedEntry>>((ref) async {
@@ -20,17 +22,30 @@ final savedEntriesProvider = FutureProvider<List<SavedEntry>>((ref) async {
 
   for (final item in saved) {
     final route = await repository.routeById(item.routeId);
-    if (route == null) continue;
-
     final from = await repository.stopById(item.boardStopId);
     final to = await repository.stopById(item.alightStopId);
 
+    final isAvailable = route != null && from != null && to != null;
+    final fare = isAvailable
+        ? await repository.fareFor(
+            routeId: item.routeId,
+            fromStopId: item.boardStopId,
+            toStopId: item.alightStopId,
+          )
+        : null;
+
     entries.add((
       saved: item,
-      routeName: route.name,
-      typeLabel: route.type == TransportType.anbessa ? 'Anbessa' : 'Minibus',
-      fromName: from?.name ?? '?',
-      toName: to?.name ?? '?',
+      routeName: route?.name ?? 'Unavailable saved route',
+      typeLabel: route == null
+          ? 'Unavailable'
+          : route.type == TransportType.anbessa
+          ? 'Anbessa'
+          : 'Minibus',
+      fromName: from?.name ?? 'Unknown stop',
+      toName: to?.name ?? 'Unknown stop',
+      fare: fare,
+      isAvailable: isAvailable,
     ));
   }
 

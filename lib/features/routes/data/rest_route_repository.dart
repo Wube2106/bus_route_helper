@@ -1,5 +1,6 @@
 import '../domain/models.dart' as domain;
 import '../domain/route_repository.dart';
+import 'journey_stop_range.dart';
 import 'remote/route_api_data_source.dart';
 
 /// Implements the application repository using the FastAPI REST service.
@@ -106,10 +107,7 @@ class RestRouteRepository implements RouteRepository {
   @override
   Future<List<domain.Stop>> popularStops() async {
     final stops = await _api.getStops();
-    return stops
-        .where((stop) => stop['isPopular'] == true)
-        .map(_mapStop)
-        .toList();
+    return stops.map(_mapStop).where((stop) => stop.isPopular).toList();
   }
 
   @override
@@ -146,12 +144,12 @@ class RestRouteRepository implements RouteRepository {
 
     for (final route in routes) {
       final stopIds = _stopIds(route);
-      final boardPosition = stopIds.indexOf(boardStopId);
-      final alightPosition = stopIds.indexOf(alightStopId);
-
-      if (boardPosition >= 0 &&
-          alightPosition >= 0 &&
-          boardPosition != alightPosition) {
+      if (journeyStopRange(
+            stopIds,
+            boardStopId: boardStopId,
+            alightStopId: alightStopId,
+          ) !=
+          null) {
         matchingRoutes.add(_mapRoute(route));
       }
     }
@@ -197,16 +195,12 @@ class RestRouteRepository implements RouteRepository {
     if (boardStopId == alightStopId) return [];
 
     final stops = await stopsOfRoute(routeId);
-    final boardIndex = stops.indexWhere((stop) => stop.id == boardStopId);
-    final alightIndex = stops.indexWhere((stop) => stop.id == alightStopId);
-
-    if (boardIndex < 0 || alightIndex < 0) return [];
-
-    final start = boardIndex < alightIndex ? boardIndex : alightIndex;
-    final end = boardIndex > alightIndex ? boardIndex : alightIndex;
-    final segment = stops.sublist(start, end + 1);
-
-    return boardIndex < alightIndex ? segment : segment.reversed.toList();
+    final range = journeyStopRange(
+      stops.map((stop) => stop.id).toList(),
+      boardStopId: boardStopId,
+      alightStopId: alightStopId,
+    );
+    return range == null ? [] : stops.sublist(range.start, range.end + 1);
   }
 
   int _integer(Map<String, dynamic> json, String key) {
@@ -219,6 +213,10 @@ class RestRouteRepository implements RouteRepository {
     );
   }
 
+  @override
+  Future<List<domain.RouteShapePoint>> shapePointsOfRoute(
+    String routeId,
+  ) async => [];
   @override
   Future<domain.Fare?> fareFor({
     required String routeId,
@@ -236,7 +234,12 @@ class RestRouteRepository implements RouteRepository {
     }
 
     for (final item in value) {
-      if (item is! Map) continue;
+      if (item is! Map) {
+        throw const RouteApiException(
+          message: 'The server returned an invalid fare.',
+          code: 'invalid_response',
+        );
+      }
       final fare = Map<String, dynamic>.from(item);
 
       if (fare['routeId'] == routeId &&

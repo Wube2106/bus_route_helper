@@ -1,3 +1,5 @@
+import 'package:bus_route_helper/features/auth/domain/app_user.dart';
+import 'package:bus_route_helper/features/auth/presentation/auth_providers.dart';
 import 'package:bus_route_helper/features/preferences/data/shared_preferences_repository.dart';
 import 'package:bus_route_helper/features/preferences/presentation/preferences_bootstrap.dart';
 import 'package:bus_route_helper/features/preferences/presentation/preferences_providers.dart';
@@ -10,28 +12,31 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/seeded_database.dart';
 
+class _SignedOutAuthNotifier extends AuthNotifier {
+  @override
+  AppUser? build() => null;
+}
+
 void main() {
   testWidgets('app starts on the Home screen', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final sharedPreferences = await SharedPreferences.getInstance();
-    final preferencesRepository =
-        SharedPreferencesRepository(sharedPreferences);
+    final preferencesRepository = SharedPreferencesRepository(
+      sharedPreferences,
+    );
 
-    final database = await createSeededTestDatabase();
+    final database = (await tester.runAsync(createSeededTestDatabase))!;
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           appDatabaseProvider.overrideWithValue(database),
+          authStateProvider.overrideWith(_SignedOutAuthNotifier.new),
           preferencesRepositoryProvider.overrideWithValue(
             preferencesRepository,
           ),
           preferencesBootstrapProvider.overrideWithValue(
-            const PreferencesBootstrap(
-              lastSearch: null,
-              transportFilter: null,
-              aiConsent: null,
-            ),
+            const PreferencesBootstrap(lastSearch: null, transportFilter: null),
           ),
         ],
         child: const BusRouteHelperApp(),
@@ -52,21 +57,21 @@ void main() {
 
     SharedPreferences.setMockInitialValues({});
     final sharedPreferences = await SharedPreferences.getInstance();
-    final preferencesRepository =
-        SharedPreferencesRepository(sharedPreferences);
-    final database = await createSeededTestDatabase();
+    final preferencesRepository = SharedPreferencesRepository(
+      sharedPreferences,
+    );
+    final database = (await tester.runAsync(createSeededTestDatabase))!;
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           appDatabaseProvider.overrideWithValue(database),
-          preferencesRepositoryProvider.overrideWithValue(preferencesRepository),
+          authStateProvider.overrideWith(_SignedOutAuthNotifier.new),
+          preferencesRepositoryProvider.overrideWithValue(
+            preferencesRepository,
+          ),
           preferencesBootstrapProvider.overrideWithValue(
-            const PreferencesBootstrap(
-              lastSearch: null,
-              transportFilter: null,
-              aiConsent: null,
-            ),
+            const PreferencesBootstrap(lastSearch: null, transportFilter: null),
           ),
         ],
         child: const BusRouteHelperApp(),

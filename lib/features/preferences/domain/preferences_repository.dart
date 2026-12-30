@@ -9,8 +9,4 @@ abstract interface class PreferencesRepository {
   Future<TransportType?> readTransportFilter();
 
   Future<void> writeTransportFilter(TransportType? filter);
-
-  Future<bool?> readAiConsent();
-
-  Future<void> writeAiConsent(bool consent);
 }

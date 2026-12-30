@@ -146,8 +146,11 @@ void main() {
       await expectLater(
         source.getRoutes(),
         throwsA(
-          isA<RouteApiException>()
-              .having((error) => error.code, 'code', 'invalid_json'),
+          isA<RouteApiException>().having(
+            (error) => error.code,
+            'code',
+            'invalid_json',
+          ),
         ),
       );
 
@@ -167,13 +170,73 @@ void main() {
       await expectLater(
         source.getRoutes(),
         throwsA(
-          isA<RouteApiException>()
-              .having((error) => error.code, 'code', 'invalid_response'),
+          isA<RouteApiException>().having(
+            (error) => error.code,
+            'code',
+            'invalid_response',
+          ),
         ),
       );
 
       client.close();
     });
+
+    test('rejects malformed entries inside the items list', () async {
+      final client = MockClient((request) async {
+        return http.Response(
+          jsonEncode({
+            'items': ['not an object'],
+          }),
+          200,
+        );
+      });
+
+      final source = RouteApiDataSource(
+        client: client,
+        baseUrl: 'http://localhost:8000',
+      );
+
+      await expectLater(
+        source.getRoutes(),
+        throwsA(
+          isA<RouteApiException>().having(
+            (error) => error.code,
+            'code',
+            'invalid_response',
+          ),
+        ),
+      );
+
+      client.close();
+    });
+
+    test(
+      'classifies HTTP 503 as a server error, not a connection error',
+      () async {
+        final client = MockClient((request) async {
+          return http.Response(
+            jsonEncode({'detail': 'Service unavailable'}),
+            503,
+          );
+        });
+
+        final source = RouteApiDataSource(
+          client: client,
+          baseUrl: 'http://localhost:8000',
+        );
+
+        await expectLater(
+          source.getRoutes(),
+          throwsA(
+            isA<RouteApiException>()
+                .having((error) => error.statusCode, 'statusCode', 503)
+                .having((error) => error.code, 'code', 'http_error'),
+          ),
+        );
+
+        client.close();
+      },
+    );
 
     test('converts request timeouts into connection errors', () async {
       final client = MockClient((request) async {
@@ -190,8 +253,11 @@ void main() {
       await expectLater(
         source.getRoutes(),
         throwsA(
-          isA<RouteApiException>()
-              .having((error) => error.code, 'code', 'connection_error'),
+          isA<RouteApiException>().having(
+            (error) => error.code,
+            'code',
+            'connection_error',
+          ),
         ),
       );
 

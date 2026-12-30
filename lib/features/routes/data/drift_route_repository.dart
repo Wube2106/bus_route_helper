@@ -3,7 +3,7 @@ import 'package:drift/drift.dart';
 import '../domain/models.dart' as domain;
 import '../domain/route_repository.dart';
 import 'database/app_database.dart';
-import 'sample_data.dart';
+import 'journey_stop_range.dart';
 
 class DriftRouteRepository implements RouteRepository {
   DriftRouteRepository(this._db);
@@ -42,15 +42,12 @@ class DriftRouteRepository implements RouteRepository {
 
   @override
   Future<List<domain.Stop>> searchStops(String query) async {
-    final normalizedQuery = query.trim();
-    final queryBuilder = _db.select(_db.stops);
-
-    if (normalizedQuery.isNotEmpty) {
-      queryBuilder.where((stop) => stop.name.like('%$normalizedQuery%'));
-    }
-
-    final rows = await queryBuilder.get();
-    return rows.map(_mapStop).toList();
+    final normalizedQuery = query.trim().toLowerCase();
+    final rows = await _db.select(_db.stops).get();
+    return [
+      for (final row in rows)
+        if (row.name.toLowerCase().contains(normalizedQuery)) _mapStop(row),
+    ];
   }
 
   @override
@@ -75,27 +72,23 @@ class DriftRouteRepository implements RouteRepository {
     required String alightStopId,
   }) async {
     if (boardStopId == alightStopId) return [];
-    final routeStops = await _db.select(_db.routeStops).get();
-
-    final boardPositions = {
-      for (final item in routeStops.where((item) => item.stopId == boardStopId))
-        item.routeId: item.position,
-    };
-
-    final alightPositions = {
-      for (final item in routeStops.where(
-        (item) => item.stopId == alightStopId,
-      ))
-        item.routeId: item.position,
-    };
-
-    final matchingRouteIds = boardPositions.entries
-        .where((entry) {
-          final alightPosition = alightPositions[entry.key];
-          return alightPosition != null && entry.value != alightPosition;
-        })
-        .map((entry) => entry.key)
-        .toList();
+    final routeStops = await (_db.select(
+      _db.routeStops,
+    )..orderBy([(item) => OrderingTerm.asc(item.position)])).get();
+    final stopIdsByRoute = <String, List<String>>{};
+    for (final stop in routeStops) {
+      (stopIdsByRoute[stop.routeId] ??= []).add(stop.stopId);
+    }
+    final matchingRouteIds = [
+      for (final entry in stopIdsByRoute.entries)
+        if (journeyStopRange(
+              entry.value,
+              boardStopId: boardStopId,
+              alightStopId: alightStopId,
+            ) !=
+            null)
+          entry.key,
+    ];
 
     if (matchingRouteIds.isEmpty) return [];
 
@@ -103,21 +96,12 @@ class DriftRouteRepository implements RouteRepository {
       _db.busRoutes,
     )..where((route) => route.id.isIn(matchingRouteIds))).get();
 
-    final routeOrder = {
-      for (var index = 0; index < sampleRoutes.length; index++)
-        sampleRoutes[index].id: index,
-    };
-
     final orderedRows = rows.toList()
       ..sort((a, b) {
-        final aOrder = routeOrder[a.id] ?? sampleRoutes.length;
-        final bOrder = routeOrder[b.id] ?? sampleRoutes.length;
-        final orderComparison = aOrder.compareTo(bOrder);
-
-        if (orderComparison != 0) return orderComparison;
+        final typeComparison = a.type.compareTo(b.type);
+        if (typeComparison != 0) return typeComparison;
         return a.id.compareTo(b.id);
       });
-
     return orderedRows.map(_mapRoute).toList();
   }
 
@@ -155,17 +139,36 @@ class DriftRouteRepository implements RouteRepository {
     if (boardStopId == alightStopId) return [];
 
     final stops = await stopsOfRoute(routeId);
-    final boardIndex = stops.indexWhere((stop) => stop.id == boardStopId);
-    final alightIndex = stops.indexWhere((stop) => stop.id == alightStopId);
-
-    if (boardIndex < 0 || alightIndex < 0) return [];
-
-    final start = boardIndex < alightIndex ? boardIndex : alightIndex;
-    final end = boardIndex < alightIndex ? alightIndex : boardIndex;
-    final segment = stops.sublist(start, end + 1);
-
-    return boardIndex < alightIndex ? segment : segment.reversed.toList();
+    final range = journeyStopRange(
+      stops.map((stop) => stop.id).toList(),
+      boardStopId: boardStopId,
+      alightStopId: alightStopId,
+    );
+    return range == null ? [] : stops.sublist(range.start, range.end + 1);
   }
+
+  @override
+  Future<List<domain.RouteShapePoint>> shapePointsOfRoute(
+    String routeId,
+  ) async {
+    final rows =
+        await (_db.select(_db.routeShapePoints)
+              ..where((point) => point.routeId.equals(routeId))
+              ..orderBy([(point) => OrderingTerm.asc(point.position)]))
+            .get();
+
+    return rows
+        .map(
+          (point) => domain.RouteShapePoint(
+            routeId: point.routeId,
+            position: point.position,
+            latitude: point.latitude,
+            longitude: point.longitude,
+          ),
+        )
+        .toList();
+  }
+
   @override
   Future<domain.Fare?> fareFor({
     required String routeId,

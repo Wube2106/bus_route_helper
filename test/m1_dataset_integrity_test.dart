@@ -1,4 +1,4 @@
-﻿import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:bus_route_helper/features/routes/data/sample_data.dart';
 
 void main() {
@@ -20,10 +20,16 @@ void main() {
 
     test('all stop coordinates are within valid geographic ranges', () {
       for (final stop in sampleStops) {
-        expect(stop.latitude, inInclusiveRange(-90, 90),
-            reason: 'Invalid latitude for ${stop.name}');
-        expect(stop.longitude, inInclusiveRange(-180, 180),
-            reason: 'Invalid longitude for ${stop.name}');
+        expect(
+          stop.latitude,
+          inInclusiveRange(-90, 90),
+          reason: 'Invalid latitude for ${stop.name}',
+        );
+        expect(
+          stop.longitude,
+          inInclusiveRange(-180, 180),
+          reason: 'Invalid longitude for ${stop.name}',
+        );
       }
     });
 
@@ -43,8 +49,7 @@ void main() {
             .where((item) => item.routeId == route.id)
             .toList();
 
-        expect(routeStops, isNotEmpty,
-            reason: '${route.id} has no stops');
+        expect(routeStops, isNotEmpty, reason: '${route.id} has no stops');
 
         final positions = routeStops.map((item) => item.position).toList()
           ..sort();
@@ -98,10 +103,9 @@ void main() {
     });
 
     test('contains no duplicate fare records for the same journey', () {
-      final fareKeys = sampleFares.map(
-        (fare) =>
-            '${fare.routeId}|${fare.fromStopId}|${fare.toStopId}',
-      ).toList();
+      final fareKeys = sampleFares
+          .map((fare) => '${fare.routeId}|${fare.fromStopId}|${fare.toStopId}')
+          .toList();
 
       expect(fareKeys.toSet().length, fareKeys.length);
     });

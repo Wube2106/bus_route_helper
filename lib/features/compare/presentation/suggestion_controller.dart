@@ -1,10 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../preferences/presentation/preferences_providers.dart';
 import '../../routes/presentation/providers.dart';
+import '../../routes/domain/models.dart';
 import '../../search/presentation/search_providers.dart';
 import '../domain/suggestion_service.dart';
 import 'compare_providers.dart';
+import 'ai_consent_provider.dart';
 import 'suggestion_providers.dart';
 
 class SuggestionController extends AsyncNotifier<Suggestion?> {
@@ -16,17 +17,7 @@ class SuggestionController extends AsyncNotifier<Suggestion?> {
     return null;
   }
 
-  Future<void> request() async {
-    if (ref.read(aiConsentProvider) != true) {
-      state = AsyncError(
-        const SuggestionException(
-          'Route suggestions require your consent. You can still compare routes without a suggestion.',
-        ),
-        StackTrace.current,
-      );
-      return;
-    }
-
+  Future<void> request({bool hosted = false}) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
       final routes = await ref.read(comparedRoutesProvider.future);
@@ -56,35 +47,46 @@ class SuggestionController extends AsyncNotifier<Suggestion?> {
 
       final options = await Future.wait(
         routes.map((route) async {
-          final stops = await repository.stopsForJourney(
-            routeId: route.id,
-            boardStopId: query.fromId!,
-            alightStopId: query.toId!,
+          final resolved = await ref.read(
+            resolvedRouteJourneyProvider(route.id).future,
           );
-          final fare = await repository.fareFor(
-            routeId: route.id,
-            fromStopId: query.fromId!,
-            toStopId: query.toId!,
-          );
+          final stops = resolved == null
+              ? <Stop>[]
+              : await repository.stopsForJourney(
+                  routeId: route.id,
+                  boardStopId: resolved.fromId,
+                  alightStopId: resolved.toId,
+                );
+          final fare = resolved == null
+              ? null
+              : await repository.fareFor(
+                  routeId: route.id,
+                  fromStopId: resolved.fromId,
+                  toStopId: resolved.toId,
+                );
 
           return RouteOption(
             routeId: route.id,
             name: route.name,
             type: route.type,
             stopCount: stops.length,
-            fareEtb: fare?.amountEtb,
+            fare: fare,
           );
         }),
       );
 
-      return ref
-          .read(suggestionServiceProvider)
-          .suggest(
-            fromName: fromStop.name,
-            toName: toStop.name,
-            preference: preference,
-            options: options,
-          );
+      final consent = hosted && await ref.read(aiConsentProvider.future);
+      final service = ref.read(
+        consent ? hostedSuggestionServiceProvider : suggestionServiceProvider,
+      );
+      return service.suggest(
+        fromName: fromStop.name,
+        toName: toStop.name,
+        preference: preference,
+        options: options,
+        fromStopId: query.fromId,
+        toStopId: query.toId,
+      );
     });
   }
 }

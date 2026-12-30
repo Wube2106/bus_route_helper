@@ -51,7 +51,7 @@ void main() {
     expect(result, isNotEmpty);
   });
 
-  test('finds a route in the reverse direction', () async {
+  test('does not match a route in the reverse direction', () async {
     final route = sampleRoutes.first;
     final stops = await repository.stopsOfRoute(route.id);
 
@@ -62,10 +62,10 @@ void main() {
       alightStopId: stops.first.id,
     );
 
-    expect(result.map((item) => item.id), contains(route.id));
+    expect(result.map((item) => item.id), isNot(contains(route.id)));
   });
 
-  test('returns journey stops in reverse boarding order', () async {
+  test('rejects a reverse journey segment', () async {
     final route = sampleRoutes.first;
     final stops = await repository.stopsOfRoute(route.id);
 
@@ -75,10 +75,7 @@ void main() {
       alightStopId: stops.first.id,
     );
 
-    expect(
-      result.map((stop) => stop.id).toList(),
-      stops.reversed.map((stop) => stop.id).toList(),
-    );
+    expect(result, isEmpty);
   });
 
   test('returns only the selected journey segment', () async {

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/preferences_repository.dart';
@@ -16,16 +14,3 @@ final preferencesBootstrapProvider = Provider<PreferencesBootstrap>(
     'Override preferencesBootstrapProvider in main().',
   ),
 );
-
-class AiConsentNotifier extends Notifier<bool?> {
-  @override
-  bool? build() => ref.watch(preferencesBootstrapProvider).aiConsent;
-
-  Future<void> setConsent(bool consent) async {
-    state = consent;
-    await ref.read(preferencesRepositoryProvider).writeAiConsent(consent);
-  }
-}
-
-final aiConsentProvider =
-    NotifierProvider<AiConsentNotifier, bool?>(AiConsentNotifier.new);

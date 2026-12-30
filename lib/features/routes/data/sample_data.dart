@@ -9,12 +9,7 @@ const sampleStops = [
     longitude: 38.753251,
     isPopular: true,
   ),
-  Stop(
-    id: 'legehar',
-    name: 'Legehar',
-    latitude: 9.01165,
-    longitude: 38.75310,
-  ),
+  Stop(id: 'legehar', name: 'Legehar', latitude: 9.01165, longitude: 38.75310),
   Stop(
     id: 'mazoria',
     name: '22 Mazoria',
@@ -30,18 +25,8 @@ const sampleStops = [
     longitude: 38.7548,
     isPopular: true,
   ),
-  Stop(
-    id: 'kilo4',
-    name: '4 Kilo',
-    latitude: 9.0329,
-    longitude: 38.7634,
-  ),
-  Stop(
-    id: 'kebena',
-    name: 'Kebena',
-    latitude: 9.0406,
-    longitude: 38.7763,
-  ),
+  Stop(id: 'kilo4', name: '4 Kilo', latitude: 9.0329, longitude: 38.7634),
+  Stop(id: 'kebena', name: 'Kebena', latitude: 9.0406, longitude: 38.7763),
 
   // Shared destination
   Stop(
@@ -107,12 +92,7 @@ const sampleStops = [
     latitude: 8.9927,
     longitude: 38.7172,
   ),
-  Stop(
-    id: 'sarbet',
-    name: 'Sarbet',
-    latitude: 8.9954,
-    longitude: 38.7377,
-  ),
+  Stop(id: 'sarbet', name: 'Sarbet', latitude: 8.9954, longitude: 38.7377),
   Stop(
     id: 'bisrate_gebriel',
     name: 'Bisrate Gebriel',

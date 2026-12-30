@@ -11,7 +11,6 @@ import 'package:flutter_test/flutter_test.dart';
 class FakePreferencesRepository implements PreferencesRepository {
   LastSearch? lastSearch;
   TransportType? transportFilter;
-  bool? aiConsent;
 
   @override
   Future<LastSearch?> readLastSearch() async => lastSearch;
@@ -27,14 +26,6 @@ class FakePreferencesRepository implements PreferencesRepository {
   @override
   Future<void> writeTransportFilter(TransportType? filter) async {
     transportFilter = filter;
-  }
-
-  @override
-  Future<bool?> readAiConsent() async => aiConsent;
-
-  @override
-  Future<void> writeAiConsent(bool consent) async {
-    aiConsent = consent;
   }
 }
 
@@ -57,29 +48,21 @@ void main() {
   test('restores the last search into journeyQueryProvider', () {
     final container = createContainer(
       const PreferencesBootstrap(
-        lastSearch: LastSearch(
-          fromStopId: 'mexico',
-          toStopId: 'megenagna',
-        ),
+        lastSearch: LastSearch(fromStopId: 'mexico', toStopId: 'megenagna'),
         transportFilter: null,
-        aiConsent: null,
       ),
     );
     addTearDown(container.dispose);
 
-    expect(
-      container.read(journeyQueryProvider),
-      (fromId: 'mexico', toId: 'megenagna'),
-    );
+    expect(container.read(journeyQueryProvider), (
+      fromId: 'mexico',
+      toId: 'megenagna',
+    ));
   });
 
   test('persists a complete search when its destination is selected', () async {
     final container = createContainer(
-      const PreferencesBootstrap(
-        lastSearch: null,
-        transportFilter: null,
-        aiConsent: null,
-      ),
+      const PreferencesBootstrap(lastSearch: null, transportFilter: null),
     );
     addTearDown(container.dispose);
 
@@ -98,7 +81,6 @@ void main() {
       const PreferencesBootstrap(
         lastSearch: null,
         transportFilter: TransportType.anbessa,
-        aiConsent: null,
       ),
     );
     addTearDown(container.dispose);
@@ -108,11 +90,7 @@ void main() {
 
   test('persists a changed transport filter', () async {
     final container = createContainer(
-      const PreferencesBootstrap(
-        lastSearch: null,
-        transportFilter: null,
-        aiConsent: null,
-      ),
+      const PreferencesBootstrap(lastSearch: null, transportFilter: null),
     );
     addTearDown(container.dispose);
 
@@ -121,33 +99,5 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(repository.transportFilter, TransportType.minibus);
-  });
-
-  test('restores AI consent separately from suggestion preference', () {
-    final container = createContainer(
-      const PreferencesBootstrap(
-        lastSearch: null,
-        transportFilter: null,
-        aiConsent: false,
-      ),
-    );
-    addTearDown(container.dispose);
-
-    expect(container.read(aiConsentProvider), isFalse);
-  });
-
-  test('persists an explicit AI consent decision', () async {
-    final container = createContainer(
-      const PreferencesBootstrap(
-        lastSearch: null,
-        transportFilter: null,
-        aiConsent: null,
-      ),
-    );
-    addTearDown(container.dispose);
-
-    await container.read(aiConsentProvider.notifier).setConsent(true);
-
-    expect(repository.aiConsent, isTrue);
   });
 }

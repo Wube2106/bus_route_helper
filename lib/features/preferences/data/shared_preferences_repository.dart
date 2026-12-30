@@ -12,7 +12,6 @@ class SharedPreferencesRepository implements PreferencesRepository {
   static const _fromStopIdKey = 'preferences.last_search.from_stop_id';
   static const _toStopIdKey = 'preferences.last_search.to_stop_id';
   static const _transportFilterKey = 'preferences.transport_filter';
-  static const _aiConsentKey = 'preferences.ai_consent';
 
   @override
   Future<LastSearch?> readLastSearch() async {
@@ -27,10 +26,7 @@ class SharedPreferencesRepository implements PreferencesRepository {
         return null;
       }
 
-      return LastSearch(
-        fromStopId: fromStopId,
-        toStopId: toStopId,
-      );
+      return LastSearch(fromStopId: fromStopId, toStopId: toStopId);
     } on TypeError {
       await _preferences.remove(_fromStopIdKey);
       await _preferences.remove(_toStopIdKey);
@@ -79,20 +75,5 @@ class SharedPreferencesRepository implements PreferencesRepository {
     }
 
     await _preferences.setString(_transportFilterKey, filter.name);
-  }
-
-  @override
-  Future<bool?> readAiConsent() async {
-    try {
-      return _preferences.getBool(_aiConsentKey);
-    } on TypeError {
-      await _preferences.remove(_aiConsentKey);
-      return null;
-    }
-  }
-
-  @override
-  Future<void> writeAiConsent(bool consent) async {
-    await _preferences.setBool(_aiConsentKey, consent);
   }
 }

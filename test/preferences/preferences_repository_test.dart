@@ -20,10 +20,7 @@ void main() {
     });
 
     test('saves and restores both stop IDs', () async {
-      const search = LastSearch(
-        fromStopId: 'mexico',
-        toStopId: 'megenagna',
-      );
+      const search = LastSearch(fromStopId: 'mexico', toStopId: 'megenagna');
 
       await repository.writeLastSearch(search);
 
@@ -36,10 +33,7 @@ void main() {
     });
 
     test('clears a saved search', () async {
-      const search = LastSearch(
-        fromStopId: 'mexico',
-        toStopId: 'megenagna',
-      );
+      const search = LastSearch(fromStopId: 'mexico', toStopId: 'megenagna');
 
       await repository.writeLastSearch(search);
       await repository.writeLastSearch(null);
@@ -65,19 +59,13 @@ void main() {
     test('saves and restores Minibus', () async {
       await repository.writeTransportFilter(TransportType.minibus);
 
-      expect(
-        await repository.readTransportFilter(),
-        TransportType.minibus,
-      );
+      expect(await repository.readTransportFilter(), TransportType.minibus);
     });
 
     test('saves and restores Anbessa', () async {
       await repository.writeTransportFilter(TransportType.anbessa);
 
-      expect(
-        await repository.readTransportFilter(),
-        TransportType.anbessa,
-      );
+      expect(await repository.readTransportFilter(), TransportType.anbessa);
     });
 
     test('clears the filter when null is written', () async {
@@ -94,28 +82,7 @@ void main() {
       );
 
       expect(await repository.readTransportFilter(), isNull);
-      expect(
-        preferences.getString('preferences.transport_filter'),
-        isNull,
-      );
-    });
-  });
-
-  group('AI consent', () {
-    test('returns null when the user has not decided', () async {
-      expect(await repository.readAiConsent(), isNull);
-    });
-
-    test('saves accepted consent', () async {
-      await repository.writeAiConsent(true);
-
-      expect(await repository.readAiConsent(), isTrue);
-    });
-
-    test('saves declined consent', () async {
-      await repository.writeAiConsent(false);
-
-      expect(await repository.readAiConsent(), isFalse);
+      expect(preferences.getString('preferences.transport_filter'), isNull);
     });
   });
 }

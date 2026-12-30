@@ -1,8 +1,13 @@
 import '../domain/models.dart';
 import '../domain/route_repository.dart';
+import 'journey_stop_range.dart';
 import 'sample_data.dart';
 
 class InMemoryRouteRepository implements RouteRepository {
+  List<RouteStop> _orderedRouteStops(String routeId) =>
+      sampleRouteStops.where((rs) => rs.routeId == routeId).toList()
+        ..sort((a, b) => a.position.compareTo(b.position));
+
   @override
   Future<List<Stop>> popularStops() async =>
       sampleStops.where((s) => s.isPopular).toList();
@@ -30,19 +35,22 @@ class InMemoryRouteRepository implements RouteRepository {
     if (boardStopId == alightStopId) return [];
 
     return sampleRoutes.where((route) {
-      final stops = sampleRouteStops.where((rs) => rs.routeId == route.id);
-      final board = stops.where((rs) => rs.stopId == boardStopId).firstOrNull;
-      final alight = stops.where((rs) => rs.stopId == alightStopId).firstOrNull;
-      return board != null && alight != null && board.position != alight.position;
+      final ids = _orderedRouteStops(route.id).map((rs) => rs.stopId).toList();
+      return journeyStopRange(
+            ids,
+            boardStopId: boardStopId,
+            alightStopId: alightStopId,
+          ) !=
+          null;
     }).toList();
   }
 
   @override
   Future<List<Stop>> stopsOfRoute(String routeId) async {
-    final ordered = sampleRouteStops.where((rs) => rs.routeId == routeId).toList()
-      ..sort((a, b) => a.position.compareTo(b.position));
+    final ordered = _orderedRouteStops(routeId);
     return [
-      for (final rs in ordered) sampleStops.firstWhere((s) => s.id == rs.stopId),
+      for (final rs in ordered)
+        sampleStops.firstWhere((s) => s.id == rs.stopId),
     ];
   }
 
@@ -55,28 +63,27 @@ class InMemoryRouteRepository implements RouteRepository {
     if (boardStopId == alightStopId) return [];
 
     final stops = await stopsOfRoute(routeId);
-    final boardIndex = stops.indexWhere((s) => s.id == boardStopId);
-    final alightIndex = stops.indexWhere((s) => s.id == alightStopId);
-
-    if (boardIndex < 0 || alightIndex < 0) return [];
-
-    final start = boardIndex < alightIndex ? boardIndex : alightIndex;
-    final end = boardIndex < alightIndex ? alightIndex : boardIndex;
-    final segment = stops.sublist(start, end + 1);
-
-    return boardIndex < alightIndex ? segment : segment.reversed.toList();
+    final range = journeyStopRange(
+      stops.map((stop) => stop.id).toList(),
+      boardStopId: boardStopId,
+      alightStopId: alightStopId,
+    );
+    return range == null ? [] : stops.sublist(range.start, range.end + 1);
   }
 
+  @override
+  Future<List<RouteShapePoint>> shapePointsOfRoute(String routeId) async => [];
   @override
   Future<Fare?> fareFor({
     required String routeId,
     required String fromStopId,
     required String toStopId,
-  }) async =>
-      sampleFares
-          .where((f) =>
-              f.routeId == routeId &&
-              f.fromStopId == fromStopId &&
-              f.toStopId == toStopId)
-          .firstOrNull;
+  }) async => sampleFares
+      .where(
+        (f) =>
+            f.routeId == routeId &&
+            f.fromStopId == fromStopId &&
+            f.toStopId == toStopId,
+      )
+      .firstOrNull;
 }

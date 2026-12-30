@@ -27,11 +27,7 @@ Future<ProviderContainer> makeContainer() async {
       ),
       preferencesRepositoryProvider.overrideWithValue(preferencesRepository),
       preferencesBootstrapProvider.overrideWithValue(
-        const PreferencesBootstrap(
-          lastSearch: null,
-          transportFilter: null,
-          aiConsent: null,
-        ),
+        const PreferencesBootstrap(lastSearch: null, transportFilter: null),
       ),
     ],
   );
@@ -56,6 +52,7 @@ Future<List<String>> resultIds(ProviderContainer container) async {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   group('Journey search', () {
     test('returns no results before selecting a journey', () async {
       final container = await makeContainer();
@@ -65,71 +62,96 @@ void main() {
 
     test('finds routes from Mexico to Megenagna', () async {
       final container = await makeContainer();
-      choose(container, 'mexico', 'megenagna');
+      choose(container, 'node/7080440208', 'node/7080440203');
 
-      expect(await resultIds(container), ['r1', 'r7']);
+      expect(await resultIds(container), [
+        'anbessa_gtfs_10466290',
+        'anbessa_gtfs_15912956',
+        'minibus_gtfs_10466290',
+        'minibus_gtfs_15912956',
+      ]);
     });
 
-    test('finds routes for the reverse direction', () async {
+    test('does not find a reverse route absent from GTFS', () async {
       final container = await makeContainer();
-      choose(container, 'megenagna', 'mexico');
+      choose(container, 'node/7080440203', 'node/7080440208');
 
-      expect(await resultIds(container), ['r1', 'r7']);
+      expect(await resultIds(container), isEmpty);
     });
 
-    test('finds four routes from Mexico to Ayertena', () async {
+    test('finds two routes from Mexico to Ayer Tena', () async {
       final container = await makeContainer();
-      choose(container, 'mexico', 'ayertena');
+      choose(container, 'node/10902267327', 'node/10911725505');
 
-      expect(await resultIds(container), ['r5', 'r6', 'r11', 'r12']);
+      expect(await resultIds(container), [
+        'anbessa_gtfs_15877451',
+        'minibus_gtfs_15877451',
+      ]);
     });
   });
 
   group('Transport type filter', () {
     test('filters results to Minibus routes', () async {
       final container = await makeContainer();
-      choose(container, 'mexico', 'megenagna');
+      choose(container, 'node/7080440208', 'node/7080440203');
 
       container.read(typeFilterProvider.notifier).select(TransportType.minibus);
 
-      expect(await resultIds(container), ['r7']);
+      expect(await resultIds(container), [
+        'minibus_gtfs_10466290',
+        'minibus_gtfs_15912956',
+      ]);
     });
 
     test('filters results to Anbessa routes', () async {
       final container = await makeContainer();
-      choose(container, 'mexico', 'megenagna');
+      choose(container, 'node/7080440208', 'node/7080440203');
 
       container.read(typeFilterProvider.notifier).select(TransportType.anbessa);
 
-      expect(await resultIds(container), ['r1']);
+      expect(await resultIds(container), [
+        'anbessa_gtfs_10466290',
+        'anbessa_gtfs_15912956',
+      ]);
     });
 
     test('shows all routes when the filter is cleared', () async {
       final container = await makeContainer();
-      choose(container, 'mexico', 'megenagna');
+      choose(container, 'node/7080440208', 'node/7080440203');
 
       container.read(typeFilterProvider.notifier).select(null);
 
-      expect(await resultIds(container), ['r1', 'r7']);
+      expect(await resultIds(container), [
+        'anbessa_gtfs_10466290',
+        'anbessa_gtfs_15912956',
+        'minibus_gtfs_10466290',
+        'minibus_gtfs_15912956',
+      ]);
     });
   });
 
   group('Fare lookup', () {
     test('returns the correct fares for the selected journey', () async {
       final container = await makeContainer();
-      choose(container, 'mexico', 'megenagna');
+      choose(container, 'node/7080440208', 'node/7080440203');
 
-      final anbessa = await container.read(routeFareProvider('r1').future);
-      final minibus = await container.read(routeFareProvider('r7').future);
+      final anbessa = await container.read(
+        routeFareProvider('anbessa_gtfs_10466290').future,
+      );
+      final minibus = await container.read(
+        routeFareProvider('minibus_gtfs_10466290').future,
+      );
 
       expect(anbessa?.amountEtb, 20);
-      expect(minibus?.amountEtb, 30);
+      expect(minibus?.amountEtb, 40);
     });
 
     test('returns no fare before a journey is selected', () async {
       final container = await makeContainer();
 
-      final fare = await container.read(routeFareProvider('r1').future);
+      final fare = await container.read(
+        routeFareProvider('anbessa_gtfs_10466290').future,
+      );
 
       expect(fare, isNull);
     });
@@ -140,10 +162,12 @@ void main() {
       final container = await makeContainer();
       final selection = container.read(compareSelectionProvider.notifier);
 
-      selection.toggle('r1');
-      expect(container.read(compareSelectionProvider), ['r1']);
+      selection.toggle('anbessa_gtfs_10466290');
+      expect(container.read(compareSelectionProvider), [
+        'anbessa_gtfs_10466290',
+      ]);
 
-      selection.toggle('r1');
+      selection.toggle('anbessa_gtfs_10466290');
       expect(container.read(compareSelectionProvider), isEmpty);
     });
 
@@ -152,59 +176,70 @@ void main() {
       final selection = container.read(compareSelectionProvider.notifier);
 
       selection
-        ..toggle('r1')
-        ..toggle('r7')
-        ..toggle('r5');
+        ..toggle('anbessa_gtfs_10466290')
+        ..toggle('minibus_gtfs_10466290')
+        ..toggle('anbessa_gtfs_15877451');
 
-      expect(container.read(compareSelectionProvider), ['r1', 'r7']);
+      expect(container.read(compareSelectionProvider), [
+        'anbessa_gtfs_10466290',
+        'minibus_gtfs_10466290',
+      ]);
 
       selection
-        ..toggle('r1')
-        ..toggle('r5');
+        ..toggle('anbessa_gtfs_10466290')
+        ..toggle('anbessa_gtfs_15877451');
 
-      expect(container.read(compareSelectionProvider), ['r7', 'r5']);
+      expect(container.read(compareSelectionProvider), [
+        'minibus_gtfs_10466290',
+        'anbessa_gtfs_15877451',
+      ]);
     });
-    test('compares correct stop counts and fares for all Ayertena routes', () async {
-      final container = await makeContainer();
-      choose(container, 'mexico', 'ayertena');
-      await resultIds(container);
+    test(
+      'compares stop counts and confirmed fares for Ayer Tena routes',
+      () async {
+        final container = await makeContainer();
+        choose(container, 'node/10902267327', 'node/10911725505');
+        await resultIds(container);
 
-      final selection = container.read(compareSelectionProvider.notifier);
-      selection
-        ..toggle('r5')
-        ..toggle('r6');
+        final selection = container.read(compareSelectionProvider.notifier);
+        selection
+          ..toggle('anbessa_gtfs_15877451')
+          ..toggle('minibus_gtfs_15877451');
 
-      var entries = await container.read(compareEntriesProvider.future);
-      expect(entries.map((entry) => entry.route.id).toList(), ['r5', 'r6']);
-      expect(entries.map((entry) => entry.stopCount).toList(), [4, 5]);
-      expect(entries.map((entry) => entry.fareEtb).toList(), [20, 25]);
-
-      selection.clear();
-      selection
-        ..toggle('r11')
-        ..toggle('r12');
-
-      entries = await container.read(compareEntriesProvider.future);
-      expect(entries.map((entry) => entry.route.id).toList(), ['r11', 'r12']);
-      expect(entries.map((entry) => entry.stopCount).toList(), [4, 5]);
-      expect(entries.map((entry) => entry.fareEtb).toList(), [40, 50]);
-    });
+        final entries = await container.read(compareEntriesProvider.future);
+        expect(entries.map((entry) => entry.route.id).toList(), [
+          'anbessa_gtfs_15877451',
+          'minibus_gtfs_15877451',
+        ]);
+        expect(entries.map((entry) => entry.stopCount).toList(), [7, 7]);
+        expect(entries.map((entry) => entry.fare?.amountEtb).toList(), [
+          25,
+          50,
+        ]);
+      },
+    );
     test('clears previous selections when the journey changes', () async {
       final container = await makeContainer();
 
-      choose(container, 'mexico', 'megenagna');
+      choose(container, 'node/7080440208', 'node/7080440203');
       await resultIds(container);
 
       final selection = container.read(compareSelectionProvider.notifier);
       selection
-        ..toggle('r1')
-        ..toggle('r7');
+        ..toggle('anbessa_gtfs_10466290')
+        ..toggle('minibus_gtfs_10466290');
 
-      expect(container.read(compareSelectionProvider), ['r1', 'r7']);
+      expect(container.read(compareSelectionProvider), [
+        'anbessa_gtfs_10466290',
+        'minibus_gtfs_10466290',
+      ]);
 
-      choose(container, 'mexico', 'ayertena');
+      choose(container, 'node/10902267327', 'node/10911725505');
 
-      expect(await resultIds(container), ['r5', 'r6', 'r11', 'r12']);
+      expect(await resultIds(container), [
+        'anbessa_gtfs_15877451',
+        'minibus_gtfs_15877451',
+      ]);
       expect(container.read(compareSelectionProvider), isEmpty);
     });
   });

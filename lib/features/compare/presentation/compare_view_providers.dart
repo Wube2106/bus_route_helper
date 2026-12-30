@@ -5,11 +5,9 @@ import '../../routes/presentation/providers.dart';
 import '../../search/presentation/search_providers.dart';
 import 'compare_providers.dart';
 
-typedef CompareEntry = ({BusRoute route, int stopCount, double? fareEtb});
+typedef CompareEntry = ({BusRoute route, int stopCount, Fare? fare});
 
 final compareEntriesProvider = FutureProvider<List<CompareEntry>>((ref) async {
-  // Read all dependencies before the first await.
-  final query = ref.watch(journeyQueryProvider);
   final repository = ref.watch(routeRepositoryProvider);
   final routesFuture = ref.watch(comparedRoutesProvider.future);
 
@@ -17,25 +15,26 @@ final compareEntriesProvider = FutureProvider<List<CompareEntry>>((ref) async {
   final entries = <CompareEntry>[];
 
   for (final route in routes) {
-    final stops = query.fromId != null && query.toId != null
-        ? await repository.stopsForJourney(
+    final resolved = await ref.watch(
+      resolvedRouteJourneyProvider(route.id).future,
+    );
+    final stops = resolved == null
+        ? await repository.stopsOfRoute(route.id)
+        : await repository.stopsForJourney(
             routeId: route.id,
-            boardStopId: query.fromId!,
-            alightStopId: query.toId!,
-          )
-        : await repository.stopsOfRoute(route.id);
+            boardStopId: resolved.fromId,
+            alightStopId: resolved.toId,
+          );
 
-    double? fareEtb;
-    if (query.fromId != null && query.toId != null) {
-      final fare = await repository.fareFor(
-        routeId: route.id,
-        fromStopId: query.fromId!,
-        toStopId: query.toId!,
-      );
-      fareEtb = fare?.amountEtb;
-    }
+    final fare = resolved == null
+        ? null
+        : await repository.fareFor(
+            routeId: route.id,
+            fromStopId: resolved.fromId,
+            toStopId: resolved.toId,
+          );
 
-    entries.add((route: route, stopCount: stops.length, fareEtb: fareEtb));
+    entries.add((route: route, stopCount: stops.length, fare: fare));
   }
 
   return entries;
@@ -50,9 +49,7 @@ final compareJourneyNamesProvider = FutureProvider<({String from, String to})>((
   final from = query.fromId == null
       ? null
       : await repository.stopById(query.fromId!);
-  final to = query.toId == null
-      ? null
-      : await repository.stopById(query.toId!);
+  final to = query.toId == null ? null : await repository.stopById(query.toId!);
 
   return (from: from?.name ?? '?', to: to?.name ?? '?');
 });
