@@ -72,7 +72,7 @@ void main() {
     expect(find.text('Hosted AI suggestions'), findsOneWidget);
     await tester.tap(find.text('Use local only'));
     await _waitFor(tester, find.text('Local route suggestion'));
-    await _scrollTo(tester, find.text('View details').first, -300);
+    await _scrollTo(tester, find.text('View details').first, 300);
     await tester.tap(find.text('View details').first);
     await _waitFor(tester, find.text('Stops along this route'));
     await tester.tap(find.text('Save route'));
