@@ -32,13 +32,14 @@ for secure configuration and testing.
 
 The selected GTFS routes, passenger station grouping, confirmed fares, map geometry and saved journeys are implemented. The preceding full Flutter run passed 191 tests, analysis and the release web build. The user verified live Firebase saving, persistence, removal and account isolation. Physical Android GPS acceptance remains pending. See `MILESTONE.md` and `RELEASE.md` for the acceptance record.
 
-The latest current-tree verification passed 217 Flutter tests with 60.28% line
+The latest current-tree verification passed 221 Flutter tests with 60.33% line
 coverage, `flutter analyze --fatal-infos`, 37 backend tests, and three
-Firestore rules tests using JDK 25. Both development and production debug APK
-flavors built. The supplied production HTTPS endpoint is stale (12 routes and
-18 stops; the app expects 16 and 52), and its OpenAPI omits the Flutter
-hosted-AI path. A signed release, physical-device checks, genuine user
-sessions, saved screenshots, and final-tag CI remain pending; see
+Firestore rules tests using JDK 25. A signed production APK was built locally
+against the current HTTPS endpoint; its v2 signature and application ID were
+verified. The live API returned 16 routes, 52 stops, a valid A24 detail and an
+OpenAPI `/ai/suggestion` path. Android integration CI, actual-web-origin CORS,
+physical-device checks, live hosted AI, genuine user sessions, saved screenshots,
+and final-tag CI remain pending; see
 [FINAL_SUBMISSION_CHECKLIST.md](FINAL_SUBMISSION_CHECKLIST.md).
 
 ## Technology Stack
@@ -76,7 +77,7 @@ Install Flutter 3.47.7, Python 3.12, Node.js 22 and JDK 25. Run `flutter pub get
     flutter run -d chrome --dart-define=APP_ENV=development
     flutter build apk --flavor development --release
 
-Production uses the existing Firebase project. The supplied backend URL is `https://bus-route-helper.onrender.com`, but the live deployment currently returns 12 routes and 18 stops (the app dataset has 16 routes and 52 stops) and lacks the hosted-AI path used by Flutter. Do not treat it as release-ready until the Render owner deploys the current backend and verifies parity. Android signing is also not configured in the local `android/key.properties` yet.
+Production uses the existing Firebase project and builds with `API_BASE_URL=https://bus-route-helper.onrender.com`. The live API now returns the app's 16 routes and 52 stops, an A24 detail with fare, and exposes the hosted-AI path. The actual web origin CORS policy and live AI response still need acceptance checks. A local signed production APK is available; its publication status is unchanged.
 
     flutter run --flavor production -d <android-device-id> --dart-define=API_BASE_URL=https://bus-route-helper.onrender.com
     flutter build appbundle --flavor production --release --dart-define=API_BASE_URL=https://bus-route-helper.onrender.com

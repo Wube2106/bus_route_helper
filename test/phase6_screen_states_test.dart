@@ -140,6 +140,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Could not load saved routes.'), findsOneWidget);
+    expect(
+      find.text('Could not load saved routes. Please try again.'),
+      findsOneWidget,
+    );
   });
 }

@@ -299,33 +299,29 @@ The table below maps the official final rubric to the evidence currently in this
 
 | Rubric area | Points | Evidence available | Current status / scoring limit |
 |---|---:|---|---|
-| Functionality | 20 | Route/fare, empty/error, saved journey and browser journey-flow tests; Phase 3 live Firebase save, persistence, removal and account-isolation acceptance | Automated and reported user acceptance exist; final submission rerun and genuine Phase 7 user test are still needed for a complete top-level claim. |
-| Architecture and code quality | 15 | Feature-first structure, Riverpod, immutable models, repository interfaces and Phase 6 analyzer result | Phase 6 analyzer passed; rerun on the final reviewed working tree. |
-| Data and backend | 15 | Drift, REST and Firebase repositories; route parity; owner-scoped Firestore rules; emulator tests | The supplied live HTTPS endpoint responds, but returns 12 routes/18 stops and 404 for a selected GTFS route; it is stale relative to the 16-route/52-stop asset. Render redeploy access is required. |
-| Testing | 15 | 216 Flutter tests, 60.28% measured coverage, 37 backend tests, 3 rules tests and browser integration in `QA_PHASE6.md` | Phase 6 evidence passes the 60% target; final-tag CI is pending because the group creates that tag. |
+| Functionality | 20 | Route/fare, empty/error, saved journey and browser journey-flow tests; Phase 3 live Firebase save, persistence, removal and account-isolation acceptance | The integrated local suite passed; a genuine Phase 7 user test remains outstanding. |
+| Architecture and code quality | 15 | Feature-first structure, Riverpod, immutable models, repository interfaces and the integrated analyzer run | The full analyzer passed on the current integrated working tree. |
+| Data and backend | 15 | Drift, REST and Firebase repositories; route parity; owner-scoped Firestore rules; emulator tests | The latest live HTTPS check returned 16 routes, 52 stops, and an A24 detail with ordered stops and confirmed fare. OpenAPI includes `/ai/suggestion`. Actual web-origin CORS and live AI response remain unverified. |
+| Testing | 15 | Latest integrated rerun: 221 Flutter tests, 2,225 / 3,688 lines (60.33%) measured coverage; 37 backend tests and 3 Firebase rules tests also passed. The historical Phase 6 run remains recorded in `QA_PHASE6.md`. | Current local verification passes the 60% target; Android integration and final-tag CI remain pending. |
 | Device feature | 5 | Location behind a service interface; fake tests cover granted, denied, permanently denied, services off, request failure and timeout | Automated checks passed; physical Android GPS and permission dialog checks are pending. |
 | AI feature | 5 | Explicit consent, disclosure, validated hosted decision, local fallback and mocked provider failure tests | Automated checks passed; the only reported live hosted request returned `429 provider_rate_limited`. |
 | User experience and accessibility | 10 | Responsive widget checks at 360px and 900px, 200% text scaling and selected contrast checks | Automated scope passed; physical TalkBack verification and genuine runtime screenshots are pending. |
 | Documentation | 5 | README, architecture diagram, decisions, AI usage, privacy/data-safety table, release and QA documentation | Setup and records are present; screenshot evidence and real user-test record remain open. |
 | Process | 5 | M1 and M2 PR author/reviewer history appears in the historical record above | Final-milestone review evidence for every member is not confirmed here; the group must inspect GitHub history before scoring. |
-| Release | 5 | Development and production flavors, separate IDs, emulator separation, app icon/splash and release configuration | Phase 5 debug builds passed. The URL and keystore file exist, but the deployed API is stale and local signing properties are empty; no signed release artifact exists. |
+| Release | 5 | Development and production flavors, separate IDs, emulator separation, app icon/splash and release configuration | A local signed production APK now verifies with `apksigner`; the published release and tag are unchanged. |
 
 ## Phase 7 verification and boundaries
 
-The latest current-tree verification passed 217 Flutter tests with 2,204 / 3,656
-measured lines covered (60.28%), `flutter analyze --fatal-infos --no-pub`,
-formatting, 37 backend tests, and three Firebase emulator rules tests using JDK
-25. The local API contract check returned 16 routes, 52 stops, correct route
-details/fare, and a hosted-AI contract response using a fake provider. Both
-development and production debug APK flavors built. The route-details “View on
-map” tap-through widget test passed. Browser integration is not supported for
-web tests in this Flutter version; there is no Android device/AVD attached. The supplied HTTPS API responds,
-but its live dataset is incomplete and its schema lacks the Flutter hosted-AI
-path. The keystore exists and its local path/alias are configured, but the
-password entries are blank and no Android device is connected. Therefore no signed APK/AAB, release-ready
-production connectivity, physical GPS/TalkBack, successful live OpenAI
-response, or green final-tag CI result is claimed. An editable eight
-slide deck is available at
+The current Flutter suite passed 221 tests with 2,225 / 3,688 measured lines
+covered (60.33%); analyzer passed, 37 backend tests passed, and three Firestore
+rules tests passed on JDK 25. The local API contract check returned 16 routes,
+52 stops, correct route details/fare, and a hosted-AI contract response using a
+fake provider. A locally built production APK has a verified v2 signature and
+the expected application ID. The route-details “View on map” tap-through
+widget test passed. The live HTTPS API now matches the route/stop counts and
+includes the hosted-AI endpoint. Actual web-origin CORS, physical GPS/TalkBack,
+live OpenAI, Android integration CI, genuine user
+sessions, screenshots, and final-tag CI remain unverified. An editable eight-slide deck is available at
 `presentation/Bus_Route_Helper_Final_Presentation.pptx`; it has labelled
 screenshot placeholders pending genuine runtime captures.
 

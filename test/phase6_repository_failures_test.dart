@@ -128,6 +128,29 @@ void main() {
     await expectLater(repository.all(), throwsA(isA<TypeError>()));
   });
 
+  test(
+    'Firestore saved-route errors map to useful environment-neutral messages',
+    () {
+      final cases = <(String, String)>[
+        ('permission-denied', 'denied access'),
+        ('unauthenticated', 'sign-in has expired'),
+        ('unavailable', 'Check your connection'),
+        ('deadline-exceeded', 'Check your connection'),
+        ('network-request-failed', 'Check your connection'),
+        ('cancelled', 'request was cancelled'),
+        ('unknown-code', 'could not complete'),
+      ];
+
+      for (final (code, expectedMessage) in cases) {
+        final error = FirestoreSavedRoutesRepository.mapFirebaseError(
+          FirebaseException(plugin: 'cloud_firestore', code: code),
+        );
+        expect(error.message, contains(expectedMessage), reason: code);
+        expect(error.message, isNot(contains('emulator')), reason: code);
+      }
+    },
+  );
+
   test('invalid stored preference types are cleared safely', () async {
     SharedPreferences.setMockInitialValues({
       'preferences.last_search.from_stop_id': 42,

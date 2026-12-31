@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../auth/presentation/auth_providers.dart';
 import '../../saved/domain/saved_route.dart';
+import '../../saved/domain/saved_routes_repository.dart';
 import '../../saved/presentation/saved_providers.dart';
 import '../../search/presentation/search_providers.dart';
 import '../domain/models.dart';
@@ -76,11 +77,15 @@ class _RouteDetailsScreenState extends ConsumerState<RouteDetailsScreen> {
             ),
           );
         }
-      } catch (_) {
+      } catch (error) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Could not save this route. Please try again.'),
+            SnackBar(
+              content: Text(
+                error is SavedRoutesException
+                    ? error.message
+                    : 'Could not save this route. Please try again.',
+              ),
             ),
           );
         }
