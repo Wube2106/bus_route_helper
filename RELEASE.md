@@ -136,7 +136,7 @@ Phase 3 implementation is complete. Physical GPS acceptance remains open for a d
 
 Development and production Android flavors, local Firebase emulators, owner-rule tests, CI, and optional release signing configuration are prepared. See ENVIRONMENTS.md and DEPLOYMENT.md for commands and gates.
 
-The supplied production HTTPS endpoint is reachable but serves a stale dataset and lacks the `/ai/suggestion` path; see `DEPLOYMENT.md`. The release keystore file exists and the ignored local properties contain its path and alias, but password entries are blank. No signed production artifact or final-tag CI result is claimed. Live hosted AI acceptance remains pending. Physical GPS acceptance and genuine user testing remain open. The group must save actual runtime screenshots before submission; the slide-by-slide lecturer presentation plan is in `PRESENTATION.md`.
+At the Phase 5 checkpoint, the supplied production HTTPS endpoint was reachable but served a stale dataset and lacked the `/ai/suggestion` path; the signing password entries were blank and no signed production artifact existed at that time. Live hosted AI acceptance, physical GPS acceptance and genuine user testing remained open. Current Phase 7 results are recorded below.
 
 ### Phase 5 verification results
 
@@ -153,7 +153,7 @@ The supplied production HTTPS endpoint is reachable but serves a stale dataset a
 | Responsive widget tests | Passed at 360px and 900px |
 | Git whitespace check | Passed |
 
-Android dependency resolution required a temporary Java trust store containing existing system-trusted public CA certificates on this machine. The debug builds are not signed production releases. Device integration, physical GPS, TalkBack, hosted AI acceptance, production endpoint connectivity and final-tag CI remain unverified.
+At the Phase 5 checkpoint, Android dependency resolution required a temporary Java trust store containing existing system-trusted public CA certificates on this machine, and the debug builds were not signed production releases. Later Phase 7 verification built a signed APK and confirmed live API route/stop parity. Device integration, physical GPS, TalkBack, actual-origin CORS, hosted AI acceptance and final-tag CI remain unverified.
 
 ## Phase 6 verification
 
@@ -163,4 +163,4 @@ The full Flutter suite passed 216 tests with 60.28% unfiltered line coverage. Ba
 
 The final submission evidence map is in [FINAL_SUBMISSION_CHECKLIST.md](FINAL_SUBMISSION_CHECKLIST.md). The README now has clean-checkout Flutter, backend and Firebase emulator setup. The privacy data-safety table records storage, purpose, transmission, retention/deletion and security controls. `DECISIONS.md` gives context, alternatives and consequences for the main architectural decisions. `PRESENTATION.md` is the lecturer talk track and demonstration plan. `USER_TEST.md` remains an unfilled template because no genuine final user-test results were provided.
 
-The supplied production URL answers GET requests, but its data and OpenAPI paths do not match this project. The keystore file is present, but local signing password entries are blank. No signed production AAB/APK, final-tag CI result, physical-device GPS/TalkBack result, successful live OpenAI result, or saved runtime screenshots are claimed. Phase 7 verification and remaining external actions are recorded in `FINAL_SUBMISSION_CHECKLIST.md`.
+The supplied production URL now returns the project’s 16 routes and 52 stops, A24 ordered detail and confirmed fare; OpenAPI includes `/ai/suggestion`. A fresh local production APK built against that URL was verified with Android `apksigner`; the published release and `final` tag remain unchanged. Final-tag CI, actual-origin CORS, physical-device GPS/TalkBack, live OpenAI, screenshots, and genuine user testing remain unverified. Phase 7 results and remaining external actions are recorded in `FINAL_SUBMISSION_CHECKLIST.md`.

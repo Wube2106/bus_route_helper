@@ -73,15 +73,16 @@ recorded demonstration needs genuine captures from the build being submitted.
 
 ## Slide 6 — Verification evidence
 
-- Latest current-tree run: 217 Flutter tests passed; 2,204 / 3,656 measured
-  lines, **60.28%** coverage. Flutter analysis and formatting passed.
+- Latest integrated current-tree run: 221 Flutter tests passed; 2,225 / 3,688
+  measured lines, **60.33%** coverage. Flutter analysis and formatting passed.
 - Backend suite: 37 passed. Three Firebase emulator rules tests passed with
-  JDK 25. Local API contract checks passed using a fake AI provider.
-- Browser integration was attempted but this Flutter toolchain does not
-  support web integration tests. The CI Android emulator job remains the
-  integration path; no local Android device/AVD is attached.
-- Development and production debug APK flavors built. Neither is a signed
-  production release.
+  JDK 25. Live HTTPS API checks returned 16 routes, 52 stops, A24 detail/fare,
+  and the `/ai/suggestion` path. The local AI contract check used a fake provider.
+- Android integration CI now waits for emulator and package-manager readiness
+  and avoids automatic uninstall. The updated workflow has not yet run on GitHub.
+- A signed production APK was built locally and verified with `apksigner`.
+- CORS from the actual web origin and a live hosted-AI response remain
+  unverified.
 - Responsive checks passed at 360px and 900px; 200% text scaling and selected
   contrast checks passed.
 - CI is configured, but the final-tag run is pending.

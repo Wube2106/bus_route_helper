@@ -7,6 +7,7 @@ import 'saved_providers.dart';
 import 'saved_view_providers.dart';
 import '../../routes/presentation/fare_presentation.dart';
 import '../../search/presentation/search_providers.dart';
+import '../domain/saved_routes_repository.dart';
 
 class SavedScreen extends ConsumerWidget {
   const SavedScreen({super.key});
@@ -64,8 +65,17 @@ class SavedScreen extends ConsumerWidget {
           Expanded(
             child: entries.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, stack) =>
-                  const Center(child: Text('Could not load saved routes.')),
+              error: (error, stack) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    error is SavedRoutesException
+                        ? error.message
+                        : 'Could not load saved routes. Please try again.',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
               data: (list) {
                 if (list.isEmpty) {
                   return const Center(
@@ -97,12 +107,14 @@ class SavedScreen extends ConsumerWidget {
                                 await ref
                                     .read(savedRoutesProvider.notifier)
                                     .remove(e.saved);
-                              } catch (_) {
+                              } catch (error) {
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
+                                    SnackBar(
                                       content: Text(
-                                        'Could not remove this route. Please try again.',
+                                        error is SavedRoutesException
+                                            ? error.message
+                                            : 'Could not remove this route. Please try again.',
                                       ),
                                     ),
                                   );

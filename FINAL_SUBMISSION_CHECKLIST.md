@@ -7,21 +7,21 @@ prior evidence in `QA_PHASE6.md`, not a new Phase 7 run.
 
 | Requirement | Evidence | Result | Remaining action |
 |---|---|---|---|
-| Functionality: main stories, empty/error states | Flutter feature tests and browser journey/account flow in `QA_PHASE6.md` | Phase 7 clean working-tree copy: 217 Flutter tests passed | Complete genuine user sessions in `USER_TEST.md`; browser Firebase integration remains blocked by local Java version. |
-| Architecture: feature structure, providers, immutable models, repositories | `lib/core/`, `lib/features/`, analyzer and tests | Implemented; final `flutter analyze --fatal-infos` passed with no issues (57.9 seconds). |
-| Data/backend: Drift, REST, Firebase Auth/Firestore, rules | repository tests, backend tests, `firebase_tests/`, `firestore.rules` | Local API contract: 16 routes, 52 stops, route detail/fare, and `/ai/suggestion` fake-provider response passed. Live endpoint is stale (12 routes/18 stops), selected route detail 404, no `/ai/suggestion`. Backend tests: 37 passed. | Render owner must deploy the current backend and assets. |
-| Testing: coverage ≥60%, integration and CI | `QA_PHASE6.md`, `.github/workflows/ci.yml` | Current tree: 217 Flutter tests; 2,204 / 3,656 lines (60.28%); analyzer passed; backend 37 passed; Firebase rules 3 passed on JDK 25. | Final-tag CI remains pending. Flutter reports web integration unsupported; Android emulator/CI integration needs an emulator runner. |
+| Functionality: main stories, empty/error states | Flutter feature tests and browser journey/account flow in `QA_PHASE6.md` | Current tree: 221 Flutter tests passed; Save, reload, account scoping and removal tests pass. | Complete genuine user sessions in `USER_TEST.md`. |
+| Architecture: feature structure, providers, immutable models, repositories | `lib/core/`, `lib/features/`, analyzer and tests | Implemented; current integrated `flutter analyze --fatal-infos` passed with no issues. |
+| Data/backend: Drift, REST, Firebase Auth/Firestore, rules | repository tests, backend tests, `firebase_tests/`, `firestore.rules` | Local and live API return 16 routes and 52 stops. Live A24 detail returns 8 ordered stops and ETB 20; OpenAPI includes `/ai/suggestion`. Backend tests: 37 passed; Firebase rules: 3 passed. | Verify CORS from the actual web origin and live hosted-AI response; provider access is not available here. |
+| Testing: coverage ≥60%, integration and CI | `QA_PHASE6.md`, `.github/workflows/ci.yml` | Current tree: 221 Flutter tests; 2,225 / 3,688 lines (60.33%); analyzer passed; backend 37 passed; Firebase rules 3 passed on JDK 25. | Android integration and final-tag CI still need a GitHub Actions run. |
 | Route-details to map navigation | `test/route_details_screen_test.dart`, `integration_test/app_flow_test.dart` | Focused widget test taps the actual “View on map” button and verifies selected route; 8 route-details tests passed. | Full integration test needs the Android emulator/CI target; no device or AVD is attached. |
 | Device feature: location permissions and failures | `lib/core/location/`, `test/phase6_location_test.dart`, `QA_PHASE6.md` | Automated fake-service cases passed | Connect a physical Android device to verify GPS, permission transitions and recovery. |
-| AI: consent, disclosure, validation and fallback | `AI_FEATURE.md`, hosted provider tests, `QA_PHASE6.md` | Mocked tests and local `/ai/suggestion` response contract passed using a fake provider | Live hosted acceptance pending: no local key was available and the deployed API lacks `/ai/suggestion`. |
+| AI: consent, disclosure, validation and fallback | `AI_FEATURE.md`, hosted provider tests, `QA_PHASE6.md` | Mocked tests and local `/ai/suggestion` response contract passed using a fake provider; the live OpenAPI document includes the endpoint. | Successful live hosted acceptance remains pending; the last reported request returned `429 provider_rate_limited`. |
 | Accessibility and UX | `ACCESSIBILITY.md`, responsive/text-scaling widget tests | 360/900px and 200% text-scaling checks passed | Verify TalkBack and real Android touch/readability behavior on a device. |
 | Documentation: README, decisions, AI use | `README.md`, `DECISIONS.md`, `AI_USAGE.md`, `PRIVACY.md` | Present and reviewed in Phase 7 | Capture genuine screenshots and have the group confirm AI authorship and rubric scoring. |
 | Process: member PRs/reviews for each milestone | Historical PR tables in `MILESTONE.md` | M1/M2 history recorded; final milestone evidence not confirmed | Group verifies GitHub PR authors/reviewers and fills the official self-score before final submission. |
-| Release: flavors, IDs, signing, app assets, privacy | `android/app/build.gradle.kts`, `ENVIRONMENTS.md`, `DEPLOYMENT.md`, `PRIVACY.md` | Development and production debug APKs built. App IDs verified as `com.example.bus_route_helper.development` and `com.example.bus_route_helper`. Keystore ignored; path and alias set locally, password entries blank. | Render owner must deploy current API. Enter signing passwords locally, then build and verify signed production AAB/APK. |
+| Release: flavors, IDs, signing, app assets, privacy | `android/app/build.gradle.kts`, `ENVIRONMENTS.md`, `DEPLOYMENT.md`, `PRIVACY.md` | Fresh production APK built against `https://bus-route-helper.onrender.com` and verified with Android `apksigner`; ID is `com.example.bus_route_helper`, one RSA 2048 signer, v2 signature valid. | Verify CORS for the actual web origin and live AI if web/hosted-AI acceptance is required; published release remains untouched. |
 | User testing | `USER_TEST.md` | Pending; no genuine session data supplied | Run and record real participant tasks, two observed problems, responses and follow-up results. |
 | Presentation | `PRESENTATION.md` and slide deck, when generated | Talk track prepared; runtime images not available | Capture actual screens if desired, rehearse, and assign speaking sections to all members. |
 | Clean-copy acceptance | README and `tools/check_environment.py` | Isolated copy of the current working tree verified; secrets, `.git`, build outputs and caches excluded | This was not a Git clone and does not verify a fresh GitHub checkout. |
-| Phase 7 local test refresh | Flutter, backend and whitespace checks | Flutter 217 passed, 60.28% coverage; analyzer passed; backend 37 passed; Firebase rules 3 passed on JDK 25; dev/prod debug APKs built; `git diff --check` passed | Android integration, physical device, signed release, screenshots and genuine user testing remain pending. |
+| Phase 7 local test refresh | Flutter, backend and whitespace checks | Flutter 221 passed, 60.33% coverage; analyzer passed; backend 37 passed; Firebase rules 3 passed on JDK 25; live API parity verified; signed production APK verified; `git diff --check` passed. | Android integration, actual-origin CORS, live AI, physical device, screenshots and genuine user testing remain pending. |
 | Presentation artifact | `presentation/Bus_Route_Helper_Final_Presentation.pptx` | Editable 8-slide PPTX generated and package/layout/font validation passed; screenshot areas are labelled placeholders | Capture genuine runtime screenshots and assign group speaking sections. |
 
 ## Fresh checkout verification commands
@@ -60,12 +60,8 @@ successful run for the user-created `final` tag.
    real web origin, production environment variables and secret-manager
    configuration. The current deployment at `https://bus-route-helper.onrender.com`
    serves a different dataset and cannot be accepted.
-2. Fill the blank `storePassword` and `keyPassword` entries in ignored local
-   `android/key.properties` using a secure local prompt. The configured
-   keystore path and alias are `upload-keystore.jks` and `upload`. Never add
-   either file to Git. Build a production AAB and, if needed, APK.
-   Verify application ID, version, signature and file size with Android SDK
-   tools.
+2. The local production APK is signed and verified. Keep the ignored keystore
+   and properties out of Git. Build an AAB only if the submission requires it.
 3. Connect an Android device for location permission, GPS recovery and
    TalkBack checks. Record actual results in the QA documentation.
 4. Run genuine participant tests and fill `USER_TEST.md`; capture real app
@@ -112,8 +108,8 @@ and passwords. Do not put passwords in shell arguments or source control. Once
 the real HTTPS API URL is supplied, build:
 
 ```powershell
-flutter build appbundle --release --flavor production --dart-define=API_BASE_URL=https://<real-api-host>
-flutter build apk --release --flavor production --dart-define=API_BASE_URL=https://<real-api-host>
+flutter build appbundle --release --flavor production --dart-define=API_BASE_URL=https://bus-route-helper.onrender.com
+flutter build apk --release --flavor production --dart-define=API_BASE_URL=https://bus-route-helper.onrender.com
 ```
 
 Verify the APK with `apksigner verify --print-certs

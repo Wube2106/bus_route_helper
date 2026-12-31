@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:bus_route_helper/features/compare/data/hosted_suggestion_service.dart';
@@ -132,6 +133,98 @@ void main() {
       },
     );
   }
+
+  test('provider errors keep their cause when falling back locally', () async {
+    final responses = <(http.Response, String)>[
+      (
+        http.Response('{"detail":{"code":"provider_rate_limited"}}', 503),
+        'rate limited',
+      ),
+      (
+        http.Response('{"detail":{"code":"provider_unavailable"}}', 503),
+        'not configured or is unavailable',
+      ),
+      (
+        http.Response('{"detail":{"code":"provider_timeout"}}', 504),
+        'timed out',
+      ),
+      (
+        http.Response('{"detail":{"code":"invalid_provider_response"}}', 502),
+        'could not be validated',
+      ),
+    ];
+
+    for (final (response, expectedNotice) in responses) {
+      final result =
+          await HostedSuggestionService(
+            MockClient((_) async => response),
+            'https://example.test',
+          ).suggest(
+            fromName: 'Mexico',
+            toName: 'Megenagna',
+            preference: Preference.none,
+            options: options,
+            fromStopId: 'node/7080440208',
+            toStopId: 'node/7080440203',
+          );
+      expect(result.hosted, isFalse);
+      expect(result.notice, contains(expectedNotice));
+    }
+  });
+
+  test(
+    'timeout and invalid success body show distinct local fallback notices',
+    () async {
+      final timeout = HostedSuggestionService(
+        MockClient((_) async => throw TimeoutException('slow')),
+        'https://example.test',
+      );
+      final timedOut = await timeout.suggest(
+        fromName: 'Mexico',
+        toName: 'Megenagna',
+        preference: Preference.none,
+        options: options,
+        fromStopId: 'node/7080440208',
+        toStopId: 'node/7080440203',
+      );
+      expect(timedOut.notice, contains('timed out'));
+
+      final invalid = HostedSuggestionService(
+        MockClient((_) async => http.Response('not json', 200)),
+        'https://example.test',
+      );
+      final invalidResponse = await invalid.suggest(
+        fromName: 'Mexico',
+        toName: 'Megenagna',
+        preference: Preference.none,
+        options: options,
+        fromStopId: 'node/7080440208',
+        toStopId: 'node/7080440203',
+      );
+      expect(invalidResponse.notice, contains('invalid response'));
+    },
+  );
+
+  test(
+    'connection errors point to the API URL and CORS configuration',
+    () async {
+      final result =
+          await HostedSuggestionService(
+            MockClient((_) async => throw http.ClientException('offline')),
+            'https://example.test',
+          ).suggest(
+            fromName: 'Mexico',
+            toName: 'Megenagna',
+            preference: Preference.none,
+            options: options,
+            fromStopId: 'node/7080440208',
+            toStopId: 'node/7080440203',
+          );
+
+      expect(result.notice, contains('API URL'));
+      expect(result.notice, contains('CORS'));
+    },
+  );
 
   test('consent is off by default, persists, and can be revoked', () async {
     SharedPreferences.setMockInitialValues({});

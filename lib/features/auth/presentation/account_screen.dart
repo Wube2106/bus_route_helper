@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'auth_providers.dart';
+import '../domain/auth_repository.dart';
 
 class AccountScreen extends ConsumerStatefulWidget {
   const AccountScreen({super.key});
@@ -45,11 +46,15 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       await ref.read(authStateProvider.notifier).signOut();
 
       if (mounted) context.go('/');
-    } catch (_) {
+    } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not sign out. Please try again.'),
+          SnackBar(
+            content: Text(
+              error is AuthException
+                  ? error.message
+                  : 'Could not sign out. Please try again.',
+            ),
           ),
         );
       }

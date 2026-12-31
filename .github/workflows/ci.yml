@@ -86,4 +86,11 @@ jobs:
         with:
           api-level: 35
           arch: x86_64
-          script: firebase emulators:exec --project demo-bus-route-helper --only auth,firestore "flutter test integration_test/app_flow_test.dart --flavor development -d emulator-5554 --no-pub"
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -wipe-data
+          script: |
+            adb wait-for-device
+            booted=false; for attempt in $(seq 1 60); do if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; then booted=true; break; fi; sleep 2; done; if [ "$booted" != "true" ]; then echo "Emulator failed to boot within 120 seconds"; exit 1; fi
+            test "$(adb get-state)" = "device"
+            test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1"
+            adb shell cmd package list packages >/dev/null
+            firebase emulators:exec --project demo-bus-route-helper --only auth,firestore "flutter test integration_test/app_flow_test.dart --flavor development -d emulator-5554 --no-pub --no-uninstall"

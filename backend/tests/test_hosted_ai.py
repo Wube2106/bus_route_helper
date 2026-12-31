@@ -143,6 +143,16 @@ def test_timeout_and_missing_configuration(monkeypatch):
     assert error.value.code == "provider_timeout"
 
 
+@pytest.mark.parametrize("missing", ["OPENAI_API_KEY", "OPENAI_MODEL"])
+def test_each_required_openai_setting_is_checked(monkeypatch, missing):
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("OPENAI_MODEL", "test-model")
+    monkeypatch.delenv(missing, raising=False)
+    with pytest.raises(AiFailure) as error:
+        asyncio.run(OpenAIProvider().recommend(candidates(HostedRequest(**REQUEST)), "cheapest"))
+    assert error.value.code == "provider_unavailable"
+
+
 def test_request_size_and_rate_limits(hosted, monkeypatch):
     client, provider = hosted
     assert client.post("/ai/suggestion", content=b"x" * 8193).status_code == 413
